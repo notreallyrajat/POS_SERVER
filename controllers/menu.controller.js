@@ -130,7 +130,7 @@ const deleteMenuItem = async (req, res) => {
 
         await db.orm.public.MenuItems
             .whereUnique({ id: menuItemId })
-            .delete();
+            .deleteFirst();
 
         return res.status(200).json({
             success: true,
