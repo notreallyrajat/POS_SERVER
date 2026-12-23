@@ -1,0 +1,2185 @@
+[
+  {
+    "id": "table.restaurants",
+    "label": "Create table \"restaurants\"",
+    "summary": "Creates table \"restaurants\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "restaurants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"restaurants\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"restaurants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"restaurants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"restaurants\"",
+        "sql": "CREATE TABLE \"public\".\"restaurants\" (\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"deletion_requested_at\" timestamptz(3),\n  \"deletion_scheduled_for\" timestamptz(3),\n  \"owner_id\" int4 NOT NULL,\n  \"restaurant_id\" SERIAL NOT NULL,\n  \"restaurant_name\" text NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  PRIMARY KEY (\"restaurant_id\"),\n  CONSTRAINT \"restaurants_status_check_dad69775\" CHECK (\"status\" IN ('ACTIVE', 'DISABLED', 'PENDING_DELETION'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"restaurants\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"restaurants\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"restaurants\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.outlets",
+    "label": "Create table \"outlets\"",
+    "summary": "Creates table \"outlets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "outlets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"outlets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outlets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"outlets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"outlets\"",
+        "sql": "CREATE TABLE \"public\".\"outlets\" (\n  \"address\" text,\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"outlet_id\" SERIAL NOT NULL,\n  \"outlet_name\" text NOT NULL,\n  \"phone_number\" text,\n  \"restaurant_id\" int4 NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  PRIMARY KEY (\"outlet_id\"),\n  CONSTRAINT \"outlets_status_check_56c81764\" CHECK (\"status\" IN ('ACTIVE', 'DISABLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"outlets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"outlets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"outlets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.categories",
+    "label": "Create table \"categories\"",
+    "summary": "Creates table \"categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"categories\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"categories\"",
+        "sql": "CREATE TABLE \"public\".\"categories\" (\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"restaurant_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"categories\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"categories\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"categories\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.outlet_inventory",
+    "label": "Create table \"outlet_inventory\"",
+    "summary": "Creates table \"outlet_inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"outlet_inventory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"outlet_inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"outlet_inventory\"",
+        "sql": "CREATE TABLE \"public\".\"outlet_inventory\" (\n  \"cost_price\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"inventory_id\" int4 NOT NULL,\n  \"outlet_id\" int4 NOT NULL,\n  \"qty\" numeric(10,3) DEFAULT '0'::numeric(10,3) NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"outlet_inventory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"outlet_inventory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.Users.outlet_id",
+    "label": "Add column \"outlet_id\" to \"Users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "outlet_id",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"outlet_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Users",
+          "outlet_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"outlet_id\" on \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"outlet_id\"",
+        "sql": "ALTER TABLE \"public\".\"Users\" ADD COLUMN \"outlet_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"outlet_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Users",
+          "outlet_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"outlet_id\" on \"Users\""
+        }
+      },
+      {
+        "description": "verify column \"outlet_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Users",
+          "outlet_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.menu_items.category_id",
+    "label": "Add column \"category_id\" to \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "category_id",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"category_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "category_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"category_id\" on \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"category_id\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\" ADD COLUMN \"category_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"category_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "category_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"category_id\" on \"menu_items\""
+        }
+      },
+      {
+        "description": "verify column \"category_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "category_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.menu_items.restaurant_id",
+    "label": "Add column \"restaurant_id\" to \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"restaurant_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"restaurant_id\" on \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"restaurant_id\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\" ADD COLUMN \"restaurant_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"restaurant_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"restaurant_id\" on \"menu_items\""
+        }
+      },
+      {
+        "description": "verify column \"restaurant_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "restaurant_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory.restaurant_id",
+    "label": "Add column \"restaurant_id\" to \"inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"restaurant_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"restaurant_id\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"restaurant_id\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" ADD COLUMN \"restaurant_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"restaurant_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"restaurant_id\" on \"inventory\""
+        }
+      },
+      {
+        "description": "verify column \"restaurant_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "restaurant_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.bills.outlet_id",
+    "label": "Add column \"outlet_id\" to \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "outlet_id",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"outlet_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "outlet_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"outlet_id\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"outlet_id\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" ADD COLUMN \"outlet_id\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"outlet_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "outlet_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"outlet_id\" on \"bills\""
+        }
+      },
+      {
+        "description": "verify column \"outlet_id\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "outlet_id",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-initial-restaurant-and-outlet",
+    "label": "Data transform: backfill-initial-restaurant-and-outlet",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Run backfill-initial-restaurant-and-outlet",
+        "sql": "\n          DO $$\n          DECLARE\n            v_owner_id int4;\n            v_restaurant_id int4;\n            v_outlet_id int4;\n          BEGIN\n            IF EXISTS (SELECT 1 FROM \"Users\")\n               OR EXISTS (SELECT 1 FROM \"inventory\")\n               OR EXISTS (SELECT 1 FROM \"menu_items\")\n               OR EXISTS (SELECT 1 FROM \"bills\") THEN\n\n              SELECT \"userid\" INTO v_owner_id\n              FROM \"Users\"\n              WHERE \"role\" = 'OWNER'\n              ORDER BY \"userid\" ASC\n              LIMIT 1;\n\n              IF v_owner_id IS NULL THEN\n                SELECT \"userid\" INTO v_owner_id\n                FROM \"Users\"\n                ORDER BY \"userid\" ASC\n                LIMIT 1;\n\n                IF v_owner_id IS NOT NULL THEN\n                  UPDATE \"Users\" SET \"role\" = 'OWNER' WHERE \"userid\" = v_owner_id;\n                END IF;\n              END IF;\n\n              IF v_owner_id IS NOT NULL THEN\n                SELECT \"restaurant_id\" INTO v_restaurant_id\n                FROM \"restaurants\"\n                WHERE \"owner_id\" = v_owner_id\n                LIMIT 1;\n\n                IF v_restaurant_id IS NULL THEN\n                  INSERT INTO \"restaurants\" (\"restaurant_name\", \"owner_id\", \"status\", \"created_at\")\n                  VALUES ('Default Restaurant', v_owner_id, 'ACTIVE', CURRENT_TIMESTAMP)\n                  RETURNING \"restaurant_id\" INTO v_restaurant_id;\n                END IF;\n\n                SELECT \"outlet_id\" INTO v_outlet_id\n                FROM \"outlets\"\n                WHERE \"restaurant_id\" = v_restaurant_id\n                ORDER BY \"outlet_id\" ASC\n                LIMIT 1;\n\n                IF v_outlet_id IS NULL THEN\n                  INSERT INTO \"outlets\" (\"restaurant_id\", \"outlet_name\", \"status\", \"created_at\")\n                  VALUES (v_restaurant_id, 'Main Outlet', 'ACTIVE', CURRENT_TIMESTAMP)\n                  RETURNING \"outlet_id\" INTO v_outlet_id;\n                END IF;\n\n                UPDATE \"Users\"\n                SET \"outlet_id\" = NULL\n                WHERE \"role\" = 'OWNER';\n\n                UPDATE \"Users\"\n                SET \"outlet_id\" = v_outlet_id\n                WHERE \"role\" IN ('ADMIN', 'CASHIER') AND \"outlet_id\" IS NULL;\n\n                INSERT INTO \"outlet_inventory\" (\"outlet_id\", \"inventory_id\", \"qty\", \"cost_price\", \"updated_at\")\n                SELECT v_outlet_id, i.\"id\", i.\"qty\", i.\"cost_price\", i.\"updated_at\"\n                FROM \"inventory\" i\n                ON CONFLICT DO NOTHING;\n              END IF;\n            END IF;\n          END $$;\n        ",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "data_migration.backfill-inventory-restaurant_id",
+    "label": "Data transform: backfill-inventory-restaurant_id",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-inventory-restaurant_id has work to do",
+        "sql": "SELECT EXISTS (SELECT 1 FROM \"inventory\" WHERE \"restaurant_id\" IS NULL) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-inventory-restaurant_id",
+        "sql": "\n          UPDATE \"inventory\"\n          SET \"restaurant_id\" = (SELECT \"restaurant_id\" FROM \"restaurants\" ORDER BY \"restaurant_id\" ASC LIMIT 1)\n          WHERE \"restaurant_id\" IS NULL\n        ",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-inventory-restaurant_id resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"inventory\" WHERE \"restaurant_id\" IS NULL) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "inventory",
+            "column": "restaurant_id",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-menu_items-restaurant_id",
+    "label": "Data transform: backfill-menu_items-restaurant_id",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-menu_items-restaurant_id has work to do",
+        "sql": "SELECT EXISTS (SELECT 1 FROM \"menu_items\" WHERE \"restaurant_id\" IS NULL) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-menu_items-restaurant_id",
+        "sql": "\n          UPDATE \"menu_items\"\n          SET \"restaurant_id\" = (SELECT \"restaurant_id\" FROM \"restaurants\" ORDER BY \"restaurant_id\" ASC LIMIT 1)\n          WHERE \"restaurant_id\" IS NULL\n        ",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-menu_items-restaurant_id resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"menu_items\" WHERE \"restaurant_id\" IS NULL) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "menu_items",
+            "column": "restaurant_id",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-bills-outlet_id",
+    "label": "Data transform: backfill-bills-outlet_id",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "outlet_id",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-bills-outlet_id has work to do",
+        "sql": "SELECT EXISTS (SELECT 1 FROM \"bills\" WHERE \"outlet_id\" IS NULL) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-bills-outlet_id",
+        "sql": "\n          UPDATE \"bills\"\n          SET \"outlet_id\" = (SELECT \"outlet_id\" FROM \"outlets\" ORDER BY \"outlet_id\" ASC LIMIT 1)\n          WHERE \"outlet_id\" IS NULL\n        ",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-bills-outlet_id resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM \"bills\" WHERE \"outlet_id\" IS NULL) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "bills",
+            "column": "outlet_id",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.bills.outlet_id",
+    "label": "Set NOT NULL on \"bills\".\"outlet_id\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "outlet_id",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"outlet_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "outlet_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"outlet_id\" on \"bills\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"outlet_id\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"bills\" WHERE \"outlet_id\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "bills",
+            "column": "outlet_id",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"outlet_id\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" ALTER COLUMN \"outlet_id\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"outlet_id\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "outlet_id",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.inventory.restaurant_id",
+    "label": "Set NOT NULL on \"inventory\".\"restaurant_id\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"restaurant_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"restaurant_id\" on \"inventory\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"restaurant_id\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"inventory\" WHERE \"restaurant_id\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "inventory",
+            "column": "restaurant_id",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"restaurant_id\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" ALTER COLUMN \"restaurant_id\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"restaurant_id\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "restaurant_id",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.menu_items.restaurant_id",
+    "label": "Set NOT NULL on \"menu_items\".\"restaurant_id\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "restaurant_id",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"restaurant_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "restaurant_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"restaurant_id\" on \"menu_items\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"restaurant_id\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"menu_items\" WHERE \"restaurant_id\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "menu_items",
+            "column": "restaurant_id",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"restaurant_id\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\" ALTER COLUMN \"restaurant_id\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"restaurant_id\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "menu_items",
+          "restaurant_id",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.inventory.inventory_item_name_key",
+    "label": "Drop constraint \"inventory_item_name_key\" on \"inventory\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "inventory_item_name_key",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inventory_item_name_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_item_name_key",
+          "public",
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"inventory_item_name_key\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"inventory_item_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" DROP CONSTRAINT \"inventory_item_name_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"inventory_item_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_item_name_key",
+          "public",
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"inventory_item_name_key\" on \"inventory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.inventory.qty",
+    "label": "Drop column \"qty\" from \"inventory\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "qty",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"qty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "qty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"qty\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"qty\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" DROP COLUMN \"qty\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"qty\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "qty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"qty\" on \"inventory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.categories.categories_restaurant_id_name_key",
+    "label": "Add unique constraint on \"categories\" (restaurant_id, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "categories_restaurant_id_name_key",
+        "table": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"categories_restaurant_id_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "categories_restaurant_id_name_key",
+          "public",
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"categories_restaurant_id_name_key\" on \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"categories_restaurant_id_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"categories\" ADD CONSTRAINT \"categories_restaurant_id_name_key\" UNIQUE (\"restaurant_id\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"categories_restaurant_id_name_key\" exists on (restaurant_id, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "categories_restaurant_id_name_key",
+          "public",
+          "\"public\".\"categories\"",
+          "u",
+          "[\"restaurant_id\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.inventory.inventory_restaurant_id_item_name_key",
+    "label": "Add unique constraint on \"inventory\" (restaurant_id, item_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "inventory_restaurant_id_item_name_key",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inventory_restaurant_id_item_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_restaurant_id_item_name_key",
+          "public",
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"inventory_restaurant_id_item_name_key\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"inventory_restaurant_id_item_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" ADD CONSTRAINT \"inventory_restaurant_id_item_name_key\" UNIQUE (\"restaurant_id\", \"item_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"inventory_restaurant_id_item_name_key\" exists on (restaurant_id, item_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "inventory_restaurant_id_item_name_key",
+          "public",
+          "\"public\".\"inventory\"",
+          "u",
+          "[\"restaurant_id\",\"item_name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.menu_items.menu_items_restaurant_id_name_key",
+    "label": "Add unique constraint on \"menu_items\" (restaurant_id, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "menu_items_restaurant_id_name_key",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"menu_items_restaurant_id_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "menu_items_restaurant_id_name_key",
+          "public",
+          "\"public\".\"menu_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"menu_items_restaurant_id_name_key\" on \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"menu_items_restaurant_id_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\" ADD CONSTRAINT \"menu_items_restaurant_id_name_key\" UNIQUE (\"restaurant_id\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"menu_items_restaurant_id_name_key\" exists on (restaurant_id, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "menu_items_restaurant_id_name_key",
+          "public",
+          "\"public\".\"menu_items\"",
+          "u",
+          "[\"restaurant_id\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.outlet_inventory.outlet_inventory_outlet_id_inventory_id_key",
+    "label": "Add unique constraint on \"outlet_inventory\" (outlet_id, inventory_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "outlet_inventory_outlet_id_inventory_id_key",
+        "table": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"outlet_inventory_outlet_id_inventory_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "outlet_inventory_outlet_id_inventory_id_key",
+          "public",
+          "\"public\".\"outlet_inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"outlet_inventory_outlet_id_inventory_id_key\" on \"outlet_inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"outlet_inventory_outlet_id_inventory_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"outlet_inventory\" ADD CONSTRAINT \"outlet_inventory_outlet_id_inventory_id_key\" UNIQUE (\"outlet_id\", \"inventory_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"outlet_inventory_outlet_id_inventory_id_key\" exists on (outlet_id, inventory_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "outlet_inventory_outlet_id_inventory_id_key",
+          "public",
+          "\"public\".\"outlet_inventory\"",
+          "u",
+          "[\"outlet_id\",\"inventory_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.restaurants.restaurants_owner_id_key",
+    "label": "Add unique constraint on \"restaurants\" (owner_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "restaurants_owner_id_key",
+        "table": "restaurants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"restaurants_owner_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "restaurants_owner_id_key",
+          "public",
+          "\"public\".\"restaurants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"restaurants_owner_id_key\" on \"restaurants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"restaurants_owner_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"restaurants\" ADD CONSTRAINT \"restaurants_owner_id_key\" UNIQUE (\"owner_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"restaurants_owner_id_key\" exists on (owner_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "restaurants_owner_id_key",
+          "public",
+          "\"public\".\"restaurants\"",
+          "u",
+          "[\"owner_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Users.Users_outlet_id_idx_a8504d25",
+    "label": "Create index \"Users_outlet_id_idx_a8504d25\" on \"Users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Users_outlet_id_idx_a8504d25",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Users_outlet_id_idx_a8504d25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Users_outlet_id_idx_a8504d25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Users_outlet_id_idx_a8504d25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Users_outlet_id_idx_a8504d25\"",
+        "sql": "CREATE INDEX \"Users_outlet_id_idx_a8504d25\" ON \"public\".\"Users\" (\"outlet_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Users_outlet_id_idx_a8504d25\" exists on \"Users\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Users_outlet_id_idx_a8504d25\"",
+          "i",
+          "I",
+          "\"public\".\"Users\"",
+          "btree",
+          "[\"outlet_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bills.bills_outlet_id_created_at_idx_b6910c12",
+    "label": "Create index \"bills_outlet_id_created_at_idx_b6910c12\" on \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bills_outlet_id_created_at_idx_b6910c12",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bills_outlet_id_created_at_idx_b6910c12\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bills_outlet_id_created_at_idx_b6910c12\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bills_outlet_id_created_at_idx_b6910c12\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bills_outlet_id_created_at_idx_b6910c12\"",
+        "sql": "CREATE INDEX \"bills_outlet_id_created_at_idx_b6910c12\" ON \"public\".\"bills\" (\"outlet_id\", \"created_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bills_outlet_id_created_at_idx_b6910c12\" exists on \"bills\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bills_outlet_id_created_at_idx_b6910c12\"",
+          "i",
+          "I",
+          "\"public\".\"bills\"",
+          "btree",
+          "[\"outlet_id\",\"created_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bills.bills_outlet_id_idx_a8504d25",
+    "label": "Create index \"bills_outlet_id_idx_a8504d25\" on \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bills_outlet_id_idx_a8504d25",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bills_outlet_id_idx_a8504d25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bills_outlet_id_idx_a8504d25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bills_outlet_id_idx_a8504d25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bills_outlet_id_idx_a8504d25\"",
+        "sql": "CREATE INDEX \"bills_outlet_id_idx_a8504d25\" ON \"public\".\"bills\" (\"outlet_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bills_outlet_id_idx_a8504d25\" exists on \"bills\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bills_outlet_id_idx_a8504d25\"",
+          "i",
+          "I",
+          "\"public\".\"bills\"",
+          "btree",
+          "[\"outlet_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.categories.categories_restaurant_id_idx_5fa03bd5",
+    "label": "Create index \"categories_restaurant_id_idx_5fa03bd5\" on \"categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "categories_restaurant_id_idx_5fa03bd5",
+        "table": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"categories_restaurant_id_idx_5fa03bd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"categories_restaurant_id_idx_5fa03bd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"categories_restaurant_id_idx_5fa03bd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"categories_restaurant_id_idx_5fa03bd5\"",
+        "sql": "CREATE INDEX \"categories_restaurant_id_idx_5fa03bd5\" ON \"public\".\"categories\" (\"restaurant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"categories_restaurant_id_idx_5fa03bd5\" exists on \"categories\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"categories_restaurant_id_idx_5fa03bd5\"",
+          "i",
+          "I",
+          "\"public\".\"categories\"",
+          "btree",
+          "[\"restaurant_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory.inventory_restaurant_id_idx_5fa03bd5",
+    "label": "Create index \"inventory_restaurant_id_idx_5fa03bd5\" on \"inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inventory_restaurant_id_idx_5fa03bd5",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inventory_restaurant_id_idx_5fa03bd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_restaurant_id_idx_5fa03bd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"inventory_restaurant_id_idx_5fa03bd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"inventory_restaurant_id_idx_5fa03bd5\"",
+        "sql": "CREATE INDEX \"inventory_restaurant_id_idx_5fa03bd5\" ON \"public\".\"inventory\" (\"restaurant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inventory_restaurant_id_idx_5fa03bd5\" exists on \"inventory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_restaurant_id_idx_5fa03bd5\"",
+          "i",
+          "I",
+          "\"public\".\"inventory\"",
+          "btree",
+          "[\"restaurant_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.menu_items.menu_items_category_id_idx_da7213d4",
+    "label": "Create index \"menu_items_category_id_idx_da7213d4\" on \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "menu_items_category_id_idx_da7213d4",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"menu_items_category_id_idx_da7213d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items_category_id_idx_da7213d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"menu_items_category_id_idx_da7213d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"menu_items_category_id_idx_da7213d4\"",
+        "sql": "CREATE INDEX \"menu_items_category_id_idx_da7213d4\" ON \"public\".\"menu_items\" (\"category_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"menu_items_category_id_idx_da7213d4\" exists on \"menu_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items_category_id_idx_da7213d4\"",
+          "i",
+          "I",
+          "\"public\".\"menu_items\"",
+          "btree",
+          "[\"category_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.menu_items.menu_items_restaurant_id_idx_5fa03bd5",
+    "label": "Create index \"menu_items_restaurant_id_idx_5fa03bd5\" on \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "menu_items_restaurant_id_idx_5fa03bd5",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"menu_items_restaurant_id_idx_5fa03bd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items_restaurant_id_idx_5fa03bd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"menu_items_restaurant_id_idx_5fa03bd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"menu_items_restaurant_id_idx_5fa03bd5\"",
+        "sql": "CREATE INDEX \"menu_items_restaurant_id_idx_5fa03bd5\" ON \"public\".\"menu_items\" (\"restaurant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"menu_items_restaurant_id_idx_5fa03bd5\" exists on \"menu_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items_restaurant_id_idx_5fa03bd5\"",
+          "i",
+          "I",
+          "\"public\".\"menu_items\"",
+          "btree",
+          "[\"restaurant_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outlet_inventory.outlet_inventory_inventory_id_idx_d5937af2",
+    "label": "Create index \"outlet_inventory_inventory_id_idx_d5937af2\" on \"outlet_inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outlet_inventory_inventory_id_idx_d5937af2",
+        "table": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outlet_inventory_inventory_id_idx_d5937af2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory_inventory_id_idx_d5937af2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outlet_inventory_inventory_id_idx_d5937af2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outlet_inventory_inventory_id_idx_d5937af2\"",
+        "sql": "CREATE INDEX \"outlet_inventory_inventory_id_idx_d5937af2\" ON \"public\".\"outlet_inventory\" (\"inventory_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outlet_inventory_inventory_id_idx_d5937af2\" exists on \"outlet_inventory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory_inventory_id_idx_d5937af2\"",
+          "i",
+          "I",
+          "\"public\".\"outlet_inventory\"",
+          "btree",
+          "[\"inventory_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outlet_inventory.outlet_inventory_outlet_id_idx_a8504d25",
+    "label": "Create index \"outlet_inventory_outlet_id_idx_a8504d25\" on \"outlet_inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outlet_inventory_outlet_id_idx_a8504d25",
+        "table": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outlet_inventory_outlet_id_idx_a8504d25\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory_outlet_id_idx_a8504d25\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outlet_inventory_outlet_id_idx_a8504d25\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outlet_inventory_outlet_id_idx_a8504d25\"",
+        "sql": "CREATE INDEX \"outlet_inventory_outlet_id_idx_a8504d25\" ON \"public\".\"outlet_inventory\" (\"outlet_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outlet_inventory_outlet_id_idx_a8504d25\" exists on \"outlet_inventory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outlet_inventory_outlet_id_idx_a8504d25\"",
+          "i",
+          "I",
+          "\"public\".\"outlet_inventory\"",
+          "btree",
+          "[\"outlet_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outlets.outlets_restaurant_id_idx_5fa03bd5",
+    "label": "Create index \"outlets_restaurant_id_idx_5fa03bd5\" on \"outlets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outlets_restaurant_id_idx_5fa03bd5",
+        "table": "outlets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outlets_restaurant_id_idx_5fa03bd5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"outlets_restaurant_id_idx_5fa03bd5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outlets_restaurant_id_idx_5fa03bd5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outlets_restaurant_id_idx_5fa03bd5\"",
+        "sql": "CREATE INDEX \"outlets_restaurant_id_idx_5fa03bd5\" ON \"public\".\"outlets\" (\"restaurant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outlets_restaurant_id_idx_5fa03bd5\" exists on \"outlets\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outlets_restaurant_id_idx_5fa03bd5\"",
+          "i",
+          "I",
+          "\"public\".\"outlets\"",
+          "btree",
+          "[\"restaurant_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.categories.categories_restaurant_id_fkey",
+    "label": "Add foreign key \"categories_restaurant_id_fkey\" on \"categories\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "categories_restaurant_id_fkey",
+        "table": "categories"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"categories_restaurant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "categories_restaurant_id_fkey",
+          "public",
+          "\"public\".\"categories\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"categories_restaurant_id_fkey\" on \"categories\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"categories_restaurant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"categories\"\nADD CONSTRAINT \"categories_restaurant_id_fkey\"\nFOREIGN KEY (\"restaurant_id\")\nREFERENCES \"public\".\"restaurants\" (\"restaurant_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"categories_restaurant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "categories_restaurant_id_fkey",
+          "public",
+          "\"public\".\"categories\"",
+          "f",
+          "[\"restaurant_id\"]",
+          "\"public\".\"restaurants\"",
+          "[\"restaurant_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.menu_items.menu_items_category_id_fkey",
+    "label": "Add foreign key \"menu_items_category_id_fkey\" on \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "menu_items_category_id_fkey",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"menu_items_category_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "menu_items_category_id_fkey",
+          "public",
+          "\"public\".\"menu_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"menu_items_category_id_fkey\" on \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"menu_items_category_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\"\nADD CONSTRAINT \"menu_items_category_id_fkey\"\nFOREIGN KEY (\"category_id\")\nREFERENCES \"public\".\"categories\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"menu_items_category_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "menu_items_category_id_fkey",
+          "public",
+          "\"public\".\"menu_items\"",
+          "f",
+          "[\"category_id\"]",
+          "\"public\".\"categories\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.outlet_inventory.outlet_inventory_inventory_id_fkey",
+    "label": "Add foreign key \"outlet_inventory_inventory_id_fkey\" on \"outlet_inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "outlet_inventory_inventory_id_fkey",
+        "table": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"outlet_inventory_inventory_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "outlet_inventory_inventory_id_fkey",
+          "public",
+          "\"public\".\"outlet_inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"outlet_inventory_inventory_id_fkey\" on \"outlet_inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"outlet_inventory_inventory_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"outlet_inventory\"\nADD CONSTRAINT \"outlet_inventory_inventory_id_fkey\"\nFOREIGN KEY (\"inventory_id\")\nREFERENCES \"public\".\"inventory\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"outlet_inventory_inventory_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "outlet_inventory_inventory_id_fkey",
+          "public",
+          "\"public\".\"outlet_inventory\"",
+          "f",
+          "[\"inventory_id\"]",
+          "\"public\".\"inventory\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.outlet_inventory.outlet_inventory_outlet_id_fkey",
+    "label": "Add foreign key \"outlet_inventory_outlet_id_fkey\" on \"outlet_inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "outlet_inventory_outlet_id_fkey",
+        "table": "outlet_inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"outlet_inventory_outlet_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "outlet_inventory_outlet_id_fkey",
+          "public",
+          "\"public\".\"outlet_inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"outlet_inventory_outlet_id_fkey\" on \"outlet_inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"outlet_inventory_outlet_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"outlet_inventory\"\nADD CONSTRAINT \"outlet_inventory_outlet_id_fkey\"\nFOREIGN KEY (\"outlet_id\")\nREFERENCES \"public\".\"outlets\" (\"outlet_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"outlet_inventory_outlet_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "outlet_inventory_outlet_id_fkey",
+          "public",
+          "\"public\".\"outlet_inventory\"",
+          "f",
+          "[\"outlet_id\"]",
+          "\"public\".\"outlets\"",
+          "[\"outlet_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.outlets.outlets_restaurant_id_fkey",
+    "label": "Add foreign key \"outlets_restaurant_id_fkey\" on \"outlets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "outlets_restaurant_id_fkey",
+        "table": "outlets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"outlets_restaurant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "outlets_restaurant_id_fkey",
+          "public",
+          "\"public\".\"outlets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"outlets_restaurant_id_fkey\" on \"outlets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"outlets_restaurant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"outlets\"\nADD CONSTRAINT \"outlets_restaurant_id_fkey\"\nFOREIGN KEY (\"restaurant_id\")\nREFERENCES \"public\".\"restaurants\" (\"restaurant_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"outlets_restaurant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "outlets_restaurant_id_fkey",
+          "public",
+          "\"public\".\"outlets\"",
+          "f",
+          "[\"restaurant_id\"]",
+          "\"public\".\"restaurants\"",
+          "[\"restaurant_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Users.Users_outlet_id_fkey",
+    "label": "Add foreign key \"Users_outlet_id_fkey\" on \"Users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Users_outlet_id_fkey",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Users_outlet_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Users_outlet_id_fkey",
+          "public",
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Users_outlet_id_fkey\" on \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Users_outlet_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Users\"\nADD CONSTRAINT \"Users_outlet_id_fkey\"\nFOREIGN KEY (\"outlet_id\")\nREFERENCES \"public\".\"outlets\" (\"outlet_id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Users_outlet_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Users_outlet_id_fkey",
+          "public",
+          "\"public\".\"Users\"",
+          "f",
+          "[\"outlet_id\"]",
+          "\"public\".\"outlets\"",
+          "[\"outlet_id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bills.bills_outlet_id_fkey",
+    "label": "Add foreign key \"bills_outlet_id_fkey\" on \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bills_outlet_id_fkey",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bills_outlet_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bills_outlet_id_fkey",
+          "public",
+          "\"public\".\"bills\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bills_outlet_id_fkey\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bills_outlet_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bills\"\nADD CONSTRAINT \"bills_outlet_id_fkey\"\nFOREIGN KEY (\"outlet_id\")\nREFERENCES \"public\".\"outlets\" (\"outlet_id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bills_outlet_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bills_outlet_id_fkey",
+          "public",
+          "\"public\".\"bills\"",
+          "f",
+          "[\"outlet_id\"]",
+          "\"public\".\"outlets\"",
+          "[\"outlet_id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.restaurants.restaurants_owner_id_fkey",
+    "label": "Add foreign key \"restaurants_owner_id_fkey\" on \"restaurants\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "restaurants_owner_id_fkey",
+        "table": "restaurants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"restaurants_owner_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "restaurants_owner_id_fkey",
+          "public",
+          "\"public\".\"restaurants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"restaurants_owner_id_fkey\" on \"restaurants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"restaurants_owner_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"restaurants\"\nADD CONSTRAINT \"restaurants_owner_id_fkey\"\nFOREIGN KEY (\"owner_id\")\nREFERENCES \"public\".\"Users\" (\"userid\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"restaurants_owner_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "restaurants_owner_id_fkey",
+          "public",
+          "\"public\".\"restaurants\"",
+          "f",
+          "[\"owner_id\"]",
+          "\"public\".\"Users\"",
+          "[\"userid\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inventory.inventory_restaurant_id_fkey",
+    "label": "Add foreign key \"inventory_restaurant_id_fkey\" on \"inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inventory_restaurant_id_fkey",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inventory_restaurant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_restaurant_id_fkey",
+          "public",
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"inventory_restaurant_id_fkey\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inventory_restaurant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\"\nADD CONSTRAINT \"inventory_restaurant_id_fkey\"\nFOREIGN KEY (\"restaurant_id\")\nREFERENCES \"public\".\"restaurants\" (\"restaurant_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inventory_restaurant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "inventory_restaurant_id_fkey",
+          "public",
+          "\"public\".\"inventory\"",
+          "f",
+          "[\"restaurant_id\"]",
+          "\"public\".\"restaurants\"",
+          "[\"restaurant_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.menu_items.menu_items_restaurant_id_fkey",
+    "label": "Add foreign key \"menu_items_restaurant_id_fkey\" on \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "menu_items_restaurant_id_fkey",
+        "table": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"menu_items_restaurant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "menu_items_restaurant_id_fkey",
+          "public",
+          "\"public\".\"menu_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"menu_items_restaurant_id_fkey\" on \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"menu_items_restaurant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"menu_items\"\nADD CONSTRAINT \"menu_items_restaurant_id_fkey\"\nFOREIGN KEY (\"restaurant_id\")\nREFERENCES \"public\".\"restaurants\" (\"restaurant_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"menu_items_restaurant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "menu_items_restaurant_id_fkey",
+          "public",
+          "\"public\".\"menu_items\"",
+          "f",
+          "[\"restaurant_id\"]",
+          "\"public\".\"restaurants\"",
+          "[\"restaurant_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.add-users-role-outlet-check",
+    "label": "Data transform: add-users-role-outlet-check",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Run add-users-role-outlet-check",
+        "sql": "\n          ALTER TABLE \"Users\"\n          DROP CONSTRAINT IF EXISTS \"Users_role_outlet_check\",\n          ADD CONSTRAINT \"Users_role_outlet_check\" CHECK (\n            (\"role\" = 'OWNER' AND \"outlet_id\" IS NULL)\n            OR (\"role\" IN ('ADMIN', 'CASHIER') AND \"outlet_id\" IS NOT NULL)\n          )\n        ",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  }
+]

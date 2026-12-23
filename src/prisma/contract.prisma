@@ -6,6 +6,53 @@ enum UserRole {
   OWNER
 }
 
+enum RestaurantStatus {
+  ACTIVE
+  DISABLED
+  PENDING_DELETION
+}
+
+enum OutletStatus {
+  ACTIVE
+  DISABLED
+}
+
+model Restaurants {
+  restaurantId         Int              @id @default(autoincrement()) @map("restaurant_id")
+  restaurantName       String           @map("restaurant_name")
+  ownerId              Int              @unique @map("owner_id")
+  status               RestaurantStatus @default(ACTIVE)
+  deletionRequestedAt  DateTime?        @map("deletion_requested_at")
+  deletionScheduledFor DateTime?        @map("deletion_scheduled_for")
+  createdAt            DateTime         @onCreate(now()) @map("created_at")
+
+  owner          Users        @relation("RestaurantOwner", fields: [ownerId], references: [userId], onDelete: Restrict)
+  outlets        Outlets[]
+  categories     Categories[]
+  menuItems      MenuItems[]
+  inventoryItems Inventory[]
+
+  @@map("restaurants")
+}
+
+model Outlets {
+  outletId     Int          @id @default(autoincrement()) @map("outlet_id")
+  restaurantId Int          @map("restaurant_id")
+  outletName   String       @map("outlet_name")
+  address      String?
+  phoneNumber  String?      @map("phone_number")
+  status       OutletStatus @default(ACTIVE)
+  createdAt    DateTime     @onCreate(now()) @map("created_at")
+
+  restaurant      Restaurants       @relation(fields: [restaurantId], references: [restaurantId], onDelete: Cascade)
+  users           Users[]
+  outletInventory OutletInventory[]
+  bills           Bills[]
+
+  @@index([restaurantId])
+  @@map("outlets")
+}
+
 model Users {
   userId      Int      @id @default(autoincrement()) @map("userid")
   username    String
@@ -13,9 +60,14 @@ model Users {
   email       String   @unique
   password    String
   role        UserRole @default(CASHIER)
-  bills Bills[]
-}
+  outletId    Int?     @map("outlet_id")
 
+  outlet          Outlets?     @relation(fields: [outletId], references: [outletId], onDelete: Restrict)
+  ownedRestaurant Restaurants? @relation("RestaurantOwner")
+  bills           Bills[]
+
+  @@index([outletId])
+}
 
 enum InventoryType {
   RAW_MATERIAL
@@ -31,58 +83,100 @@ enum InventoryUnit {
 }
 
 model Inventory {
-  id         Int              @id @default(autoincrement())
-  item_name  String           @unique
-  qty        NumericBigNumber(10, 3) @default(0)
-  cost_price NumericBigNumber(10, 2) @default(0)
-  unit       InventoryUnit
-  type       InventoryType
-  updated_at DateTime         @onCreate(now()) @onUpdate(now())
+  id           Int           @id @default(autoincrement())
+  restaurantId Int           @map("restaurant_id")
+  item_name    String
+  cost_price   NumericBigNumber(10, 2) @default(0)
+  unit         InventoryUnit
+  type         InventoryType
+  updated_at   DateTime      @onCreate(now()) @onUpdate(now())
 
-  recipeItems Recipe_Items[]
+  restaurant      Restaurants       @relation(fields: [restaurantId], references: [restaurantId], onDelete: Cascade)
+  recipeItems     Recipe_Items[]
+  outletInventory OutletInventory[]
 
+  @@unique([restaurantId, item_name])
+  @@index([restaurantId])
   @@map("inventory")
+}
+
+model OutletInventory {
+  id          Int      @id @default(autoincrement())
+  outletId    Int      @map("outlet_id")
+  inventoryId Int      @map("inventory_id")
+  qty         NumericBigNumber(10, 3) @default(0)
+  cost_price  NumericBigNumber(10, 2) @default(0)
+  updated_at  DateTime @onCreate(now()) @onUpdate(now())
+
+  outlet    Outlets   @relation(fields: [outletId], references: [outletId], onDelete: Cascade)
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
+  @@unique([outletId, inventoryId])
+  @@index([outletId])
+  @@index([inventoryId])
+  @@map("outlet_inventory")
+}
+
+model Categories {
+  id           Int      @id @default(autoincrement())
+  restaurantId Int      @map("restaurant_id")
+  name         String
+  createdAt    DateTime @onCreate(now()) @map("created_at")
+
+  restaurant Restaurants @relation(fields: [restaurantId], references: [restaurantId], onDelete: Cascade)
+  menuItems  MenuItems[]
+
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
+  @@map("categories")
 }
 
 model MenuItems {
   id            Int      @id @default(autoincrement())
+  restaurantId  Int      @map("restaurant_id")
+  categoryId    Int?     @map("category_id")
   name          String
   selling_price NumericBigNumber(10, 2)
 
-  recipe        Recipes?
-  billItems Bill_Items[]
+  restaurant Restaurants  @relation(fields: [restaurantId], references: [restaurantId], onDelete: Cascade)
+  category   Categories?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  recipe     Recipes?
+  billItems  Bill_Items[]
 
+  @@unique([restaurantId, name])
+  @@index([restaurantId])
+  @@index([categoryId])
   @@map("menu_items")
 }
 
 model Recipes {
-  id            Int      @id @default(autoincrement())
-  menu_item_id  Int      @unique
+  id           Int @id @default(autoincrement())
+  menu_item_id Int @unique
 
-  menuItem      MenuItems @relation(
+  menuItem MenuItems @relation(
     fields: [menu_item_id],
     references: [id],
     onDelete: Cascade
   )
 
-  recipeItems   Recipe_Items[]
+  recipeItems Recipe_Items[]
 
   @@map("recipes")
 }
 
 model Recipe_Items {
-  id             Int      @id @default(autoincrement())
-  recipe_id      Int
-  inventory_id   Int
-  qty_required   NumericBigNumber(10, 3)
+  id           Int @id @default(autoincrement())
+  recipe_id    Int
+  inventory_id Int
+  qty_required NumericBigNumber(10, 3)
 
-  recipe         Recipes @relation(
+  recipe Recipes @relation(
     fields: [recipe_id],
     references: [id],
     onDelete: Cascade
   )
 
-  inventory      Inventory @relation(
+  inventory Inventory @relation(
     fields: [inventory_id],
     references: [id],
     onDelete: Restrict
@@ -105,6 +199,7 @@ enum PaymentStatus {
 
 model Bills {
   id             Int           @id @default(autoincrement())
+  outletId       Int           @map("outlet_id")
   cashier_id     Int?
   total_amount   NumericBigNumber(10, 2)
   total_cost     NumericBigNumber(10, 2) @default(0)
@@ -112,19 +207,27 @@ model Bills {
   payment_status PaymentStatus @default(PAID)
   created_at     DateTime      @onCreate(now())
 
-  cashier        Users?         @relation(
+  outlet Outlets @relation(
+    fields: [outletId],
+    references: [outletId],
+    onDelete: Restrict
+  )
+
+  cashier Users? @relation(
     fields: [cashier_id],
     references: [userId],
     onDelete: Restrict
   )
 
-  billItems      Bill_Items[]
+  billItems Bill_Items[]
 
+  @@index([outletId])
+  @@index([outletId, created_at])
   @@map("bills")
 }
 
 model Bill_Items {
-  id           Int      @id @default(autoincrement())
+  id           Int @id @default(autoincrement())
   bill_id      Int
   menu_item_id Int
   quantity     Int
@@ -133,13 +236,13 @@ model Bill_Items {
   unit_cost    NumericBigNumber(10, 2) @default(0)
   line_cost    NumericBigNumber(10, 2) @default(0)
 
-  bill         Bills     @relation(
+  bill Bills @relation(
     fields: [bill_id],
     references: [id],
     onDelete: Cascade
   )
 
-  menuItem     MenuItems @relation(
+  menuItem MenuItems @relation(
     fields: [menu_item_id],
     references: [id],
     onDelete: Restrict

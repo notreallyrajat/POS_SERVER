@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'15381341d29d32f17086f82030d376d08c70b71f11158b59c1f9b01e97e39791'>;
+  StorageHashBase<'0b4c616f58bd0eed0d767d1951260fb5c274efd954093dac204554e132aab12a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'e850e4ec28257702010658740eac3cd0f1277d80bc280bb8e26287325537ca68'>;
+  ExecutionHashBase<'368f4bb5986c23a1b1258e4880b6a06584292d2a0c317d1537df4956be3e6845'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -313,6 +313,18 @@ type FieldTypeOverrides = {
           readonly input: 'KG' | 'GRAM' | 'LITRE' | 'ML' | 'PIECE';
         };
       };
+      readonly Outlets: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'DISABLED';
+          readonly input: 'ACTIVE' | 'DISABLED';
+        };
+      };
+      readonly Restaurants: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'DISABLED' | 'PENDING_DELETION';
+          readonly input: 'ACTIVE' | 'DISABLED' | 'PENDING_DELETION';
+        };
+      };
       readonly Users: {
         readonly role: {
           readonly output: 'CASHIER' | 'ADMIN' | 'OWNER';
@@ -366,6 +378,18 @@ type ColumnTypeOverrides = {
         readonly input: 'KG' | 'GRAM' | 'LITRE' | 'ML' | 'PIECE';
       };
     };
+    readonly outlets: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'DISABLED';
+        readonly input: 'ACTIVE' | 'DISABLED';
+      };
+    };
+    readonly restaurants: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'DISABLED' | 'PENDING_DELETION';
+        readonly input: 'ACTIVE' | 'DISABLED' | 'PENDING_DELETION';
+      };
+    };
   };
 };
 export type StorageColumnTypes = ColumnTypesFromStorage<
@@ -401,32 +425,74 @@ export namespace Models {
     cashier_id: FieldOutputTypes['public']['Bills']['cashier_id'];
     created_at: FieldOutputTypes['public']['Bills']['created_at'];
     id: FieldOutputTypes['public']['Bills']['id'];
+    outletId: FieldOutputTypes['public']['Bills']['outletId'];
     payment_method: FieldOutputTypes['public']['Bills']['payment_method'];
     payment_status: FieldOutputTypes['public']['Bills']['payment_status'];
     total_amount: FieldOutputTypes['public']['Bills']['total_amount'];
     total_cost: FieldOutputTypes['public']['Bills']['total_cost'];
     billItems: public_Bill_Items[];
     cashier: public_Users | null;
-    readonly [RelationKeys]?: 'billItems' | 'cashier';
+    outlet: public_Outlets;
+    readonly [RelationKeys]?: 'billItems' | 'cashier' | 'outlet';
+  };
+  export type public_Categories = {
+    createdAt: FieldOutputTypes['public']['Categories']['createdAt'];
+    id: FieldOutputTypes['public']['Categories']['id'];
+    name: FieldOutputTypes['public']['Categories']['name'];
+    restaurantId: FieldOutputTypes['public']['Categories']['restaurantId'];
+    menuItems: public_MenuItems[];
+    restaurant: public_Restaurants;
+    readonly [RelationKeys]?: 'menuItems' | 'restaurant';
   };
   export type public_Inventory = {
     cost_price: FieldOutputTypes['public']['Inventory']['cost_price'];
     id: FieldOutputTypes['public']['Inventory']['id'];
     item_name: FieldOutputTypes['public']['Inventory']['item_name'];
-    qty: FieldOutputTypes['public']['Inventory']['qty'];
+    restaurantId: FieldOutputTypes['public']['Inventory']['restaurantId'];
     type: FieldOutputTypes['public']['Inventory']['type'];
     unit: FieldOutputTypes['public']['Inventory']['unit'];
     updated_at: FieldOutputTypes['public']['Inventory']['updated_at'];
+    outletInventory: public_OutletInventory[];
     recipeItems: public_Recipe_Items[];
-    readonly [RelationKeys]?: 'recipeItems';
+    restaurant: public_Restaurants;
+    readonly [RelationKeys]?: 'outletInventory' | 'recipeItems' | 'restaurant';
   };
   export type public_MenuItems = {
+    categoryId: FieldOutputTypes['public']['MenuItems']['categoryId'];
     id: FieldOutputTypes['public']['MenuItems']['id'];
     name: FieldOutputTypes['public']['MenuItems']['name'];
+    restaurantId: FieldOutputTypes['public']['MenuItems']['restaurantId'];
     selling_price: FieldOutputTypes['public']['MenuItems']['selling_price'];
     billItems: public_Bill_Items[];
+    category: public_Categories | null;
     recipe: public_Recipes | null;
-    readonly [RelationKeys]?: 'billItems' | 'recipe';
+    restaurant: public_Restaurants;
+    readonly [RelationKeys]?: 'billItems' | 'category' | 'recipe' | 'restaurant';
+  };
+  export type public_OutletInventory = {
+    cost_price: FieldOutputTypes['public']['OutletInventory']['cost_price'];
+    id: FieldOutputTypes['public']['OutletInventory']['id'];
+    inventoryId: FieldOutputTypes['public']['OutletInventory']['inventoryId'];
+    outletId: FieldOutputTypes['public']['OutletInventory']['outletId'];
+    qty: FieldOutputTypes['public']['OutletInventory']['qty'];
+    updated_at: FieldOutputTypes['public']['OutletInventory']['updated_at'];
+    inventory: public_Inventory;
+    outlet: public_Outlets;
+    readonly [RelationKeys]?: 'inventory' | 'outlet';
+  };
+  export type public_Outlets = {
+    address: FieldOutputTypes['public']['Outlets']['address'];
+    createdAt: FieldOutputTypes['public']['Outlets']['createdAt'];
+    outletId: FieldOutputTypes['public']['Outlets']['outletId'];
+    outletName: FieldOutputTypes['public']['Outlets']['outletName'];
+    phoneNumber: FieldOutputTypes['public']['Outlets']['phoneNumber'];
+    restaurantId: FieldOutputTypes['public']['Outlets']['restaurantId'];
+    status: FieldOutputTypes['public']['Outlets']['status'];
+    bills: public_Bills[];
+    outletInventory: public_OutletInventory[];
+    restaurant: public_Restaurants;
+    users: public_Users[];
+    readonly [RelationKeys]?: 'bills' | 'outletInventory' | 'restaurant' | 'users';
   };
   export type public_Recipe_Items = {
     id: FieldOutputTypes['public']['Recipe_Items']['id'];
@@ -444,15 +510,33 @@ export namespace Models {
     recipeItems: public_Recipe_Items[];
     readonly [RelationKeys]?: 'menuItem' | 'recipeItems';
   };
+  export type public_Restaurants = {
+    createdAt: FieldOutputTypes['public']['Restaurants']['createdAt'];
+    deletionRequestedAt: FieldOutputTypes['public']['Restaurants']['deletionRequestedAt'];
+    deletionScheduledFor: FieldOutputTypes['public']['Restaurants']['deletionScheduledFor'];
+    ownerId: FieldOutputTypes['public']['Restaurants']['ownerId'];
+    restaurantId: FieldOutputTypes['public']['Restaurants']['restaurantId'];
+    restaurantName: FieldOutputTypes['public']['Restaurants']['restaurantName'];
+    status: FieldOutputTypes['public']['Restaurants']['status'];
+    categories: public_Categories[];
+    inventoryItems: public_Inventory[];
+    menuItems: public_MenuItems[];
+    outlets: public_Outlets[];
+    owner: public_Users;
+    readonly [RelationKeys]?: 'categories' | 'inventoryItems' | 'menuItems' | 'outlets' | 'owner';
+  };
   export type public_Users = {
     email: FieldOutputTypes['public']['Users']['email'];
+    outletId: FieldOutputTypes['public']['Users']['outletId'];
     password: FieldOutputTypes['public']['Users']['password'];
     phoneNumber: FieldOutputTypes['public']['Users']['phoneNumber'];
     role: FieldOutputTypes['public']['Users']['role'];
     userId: FieldOutputTypes['public']['Users']['userId'];
     username: FieldOutputTypes['public']['Users']['username'];
     bills: public_Bills[];
-    readonly [RelationKeys]?: 'bills';
+    outlet: public_Outlets | null;
+    ownedRestaurant: public_Restaurants | null;
+    readonly [RelationKeys]?: 'bills' | 'outlet' | 'ownedRestaurant';
   };
 }
 
@@ -460,10 +544,14 @@ export declare const models: {
   public: {
     Bill_Items: Models.public_Bill_Items;
     Bills: Models.public_Bills;
+    Categories: Models.public_Categories;
     Inventory: Models.public_Inventory;
     MenuItems: Models.public_MenuItems;
+    OutletInventory: Models.public_OutletInventory;
+    Outlets: Models.public_Outlets;
     Recipe_Items: Models.public_Recipe_Items;
     Recipes: Models.public_Recipes;
+    Restaurants: Models.public_Restaurants;
     Users: Models.public_Users;
   };
 };
@@ -492,6 +580,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly outlet_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly password: {
@@ -538,8 +632,28 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['email'] },
                 { readonly columns: readonly ['phoneNumber'] },
               ];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Users_outlet_id_idx_a8504d25';
+                  readonly prefix: 'Users_outlet_id_idx';
+                  readonly columns: readonly ['outlet_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Users';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlets';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                },
+              ];
             };
             readonly bill_items: {
               columns: {
@@ -676,6 +790,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly outlet_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly payment_method: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -720,6 +840,18 @@ type ContractBase = Omit<
                   readonly columns: readonly ['cashier_id'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'bills_outlet_id_created_at_idx_b6910c12';
+                  readonly prefix: 'bills_outlet_id_created_at_idx';
+                  readonly columns: readonly ['outlet_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'bills_outlet_id_idx_a8504d25';
+                  readonly prefix: 'bills_outlet_id_idx';
+                  readonly columns: readonly ['outlet_id'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -732,6 +864,75 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Users';
                     readonly columns: readonly ['userid'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bills';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlets';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                },
+              ];
+            };
+            readonly categories: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly restaurant_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['restaurant_id', 'name'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'categories_restaurant_id_idx_5fa03bd5';
+                  readonly prefix: 'categories_restaurant_id_idx';
+                  readonly columns: readonly ['restaurant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'categories';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'restaurants';
+                    readonly columns: readonly ['restaurant_id'];
                   };
                 },
               ];
@@ -765,15 +966,10 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly qty: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric-bignumber@1';
+                readonly restaurant_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0.000'>;
-                  };
-                  readonly typeParams: { readonly precision: 10; readonly scale: 3 };
                   readonly many: false;
                 };
                 readonly type: {
@@ -797,12 +993,38 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['item_name'] }];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['restaurant_id', 'item_name'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'inventory_restaurant_id_idx_5fa03bd5';
+                  readonly prefix: 'inventory_restaurant_id_idx';
+                  readonly columns: readonly ['restaurant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'inventory';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'restaurants';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                },
+              ];
             };
             readonly menu_items: {
               columns: {
+                readonly category_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -819,6 +1041,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly restaurant_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly selling_price: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric-bignumber@1';
@@ -828,9 +1056,223 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['restaurant_id', 'name'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'menu_items_category_id_idx_da7213d4';
+                  readonly prefix: 'menu_items_category_id_idx';
+                  readonly columns: readonly ['category_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'menu_items_restaurant_id_idx_5fa03bd5';
+                  readonly prefix: 'menu_items_restaurant_id_idx';
+                  readonly columns: readonly ['restaurant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'menu_items';
+                    readonly columns: readonly ['category_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'categories';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'menu_items';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'restaurants';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                },
+              ];
+            };
+            readonly outlet_inventory: {
+              columns: {
+                readonly cost_price: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0.00'>;
+                  };
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly inventory_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly outlet_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly qty: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0.000'>;
+                  };
+                  readonly typeParams: { readonly precision: 10; readonly scale: 3 };
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['outlet_id', 'inventory_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'outlet_inventory_inventory_id_idx_d5937af2';
+                  readonly prefix: 'outlet_inventory_inventory_id_idx';
+                  readonly columns: readonly ['inventory_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'outlet_inventory_outlet_id_idx_a8504d25';
+                  readonly prefix: 'outlet_inventory_outlet_id_idx';
+                  readonly columns: readonly ['outlet_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlet_inventory';
+                    readonly columns: readonly ['inventory_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'inventory';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlet_inventory';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlets';
+                    readonly columns: readonly ['outlet_id'];
+                  };
+                },
+              ];
+            };
+            readonly outlets: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly outlet_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly outlet_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone_number: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly restaurant_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['outlet_id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'outlets_restaurant_id_idx_5fa03bd5';
+                  readonly prefix: 'outlets_restaurant_id_idx';
+                  readonly columns: readonly ['restaurant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'outlets';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'restaurants';
+                    readonly columns: readonly ['restaurant_id'];
+                  };
+                },
+              ];
             };
             readonly recipe_items: {
               columns: {
@@ -944,6 +1386,80 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly restaurants: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deletion_requested_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deletion_scheduled_for: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly owner_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly restaurant_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly restaurant_name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['restaurant_id'] };
+              uniques: readonly [{ readonly columns: readonly ['owner_id'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'restaurants';
+                    readonly columns: readonly ['owner_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Users';
+                    readonly columns: readonly ['userid'];
+                  };
+                },
+              ];
+            };
           };
           readonly valueSet: {
             readonly InventoryType: {
@@ -954,6 +1470,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['KG', 'GRAM', 'LITRE', 'ML', 'PIECE'];
             };
+            readonly OutletStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'DISABLED'];
+            };
             readonly PaymentMethod: {
               readonly kind: 'valueSet';
               readonly values: readonly ['CASH', 'UPI', 'CARD'];
@@ -961,6 +1481,10 @@ type ContractBase = Omit<
             readonly PaymentStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PAID', 'PENDING'];
+            };
+            readonly RestaurantStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'DISABLED', 'PENDING_DELETION'];
             };
             readonly UserRole: {
               readonly kind: 'valueSet';
@@ -983,16 +1507,29 @@ type ContractBase = Omit<
       readonly model: 'Bill_Items';
     };
     readonly bills: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bills' };
+    readonly categories: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Categories';
+    };
     readonly inventory: { readonly namespace: 'public' & NamespaceId; readonly model: 'Inventory' };
     readonly menu_items: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MenuItems';
     };
+    readonly outlet_inventory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OutletInventory';
+    };
+    readonly outlets: { readonly namespace: 'public' & NamespaceId; readonly model: 'Outlets' };
     readonly recipe_items: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Recipe_Items';
     };
     readonly recipes: { readonly namespace: 'public' & NamespaceId; readonly model: 'Recipes' };
+    readonly restaurants: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Restaurants';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -1108,6 +1645,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly outletId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly payment_method: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1157,6 +1698,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly outlet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Outlets';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'bills';
@@ -1165,10 +1718,70 @@ type ContractBase = Omit<
                 readonly cashier_id: { readonly column: 'cashier_id' };
                 readonly created_at: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
+                readonly outletId: { readonly column: 'outlet_id' };
                 readonly payment_method: { readonly column: 'payment_method' };
                 readonly payment_status: { readonly column: 'payment_status' };
                 readonly total_amount: { readonly column: 'total_amount' };
                 readonly total_cost: { readonly column: 'total_cost' };
+              };
+            };
+          };
+          readonly Categories: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly restaurantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly menuItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MenuItems';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['categoryId'];
+                };
+              };
+              readonly restaurant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Restaurants';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'categories';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly restaurantId: { readonly column: 'restaurant_id' };
               };
             };
           };
@@ -1190,13 +1803,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly qty: {
+              readonly restaurantId: {
                 readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric-bignumber@1';
-                  readonly typeParams: { readonly precision: 10; readonly scale: 3 };
-                };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly type: {
                 readonly nullable: false;
@@ -1216,6 +1825,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly outletInventory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OutletInventory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['inventoryId'];
+                };
+              };
               readonly recipeItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1227,6 +1847,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['inventory_id'];
                 };
               };
+              readonly restaurant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Restaurants';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'inventory';
@@ -1235,7 +1867,7 @@ type ContractBase = Omit<
                 readonly cost_price: { readonly column: 'cost_price' };
                 readonly id: { readonly column: 'id' };
                 readonly item_name: { readonly column: 'item_name' };
-                readonly qty: { readonly column: 'qty' };
+                readonly restaurantId: { readonly column: 'restaurant_id' };
                 readonly type: { readonly column: 'type' };
                 readonly unit: { readonly column: 'unit' };
                 readonly updated_at: { readonly column: 'updated_at' };
@@ -1244,6 +1876,10 @@ type ContractBase = Omit<
           };
           readonly MenuItems: {
             readonly fields: {
+              readonly categoryId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1251,6 +1887,10 @@ type ContractBase = Omit<
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly restaurantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly selling_price: {
                 readonly nullable: false;
@@ -1273,6 +1913,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['menu_item_id'];
                 };
               };
+              readonly category: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Categories';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['categoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly recipe: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1285,14 +1937,202 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['menu_item_id'];
                 };
               };
+              readonly restaurant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Restaurants';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'menu_items';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly categoryId: { readonly column: 'category_id' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly restaurantId: { readonly column: 'restaurant_id' };
                 readonly selling_price: { readonly column: 'selling_price' };
+              };
+            };
+          };
+          readonly OutletInventory: {
+            readonly fields: {
+              readonly cost_price: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 2 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly inventoryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly outletId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly qty: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly typeParams: { readonly precision: 10; readonly scale: 3 };
+                };
+              };
+              readonly updated_at: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly inventory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Inventory';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['inventoryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly outlet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Outlets';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'outlet_inventory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly cost_price: { readonly column: 'cost_price' };
+                readonly id: { readonly column: 'id' };
+                readonly inventoryId: { readonly column: 'inventory_id' };
+                readonly outletId: { readonly column: 'outlet_id' };
+                readonly qty: { readonly column: 'qty' };
+                readonly updated_at: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly Outlets: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly outletId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly outletName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phoneNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly restaurantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly bills: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Bills';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
+              readonly outletInventory: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'OutletInventory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
+              readonly restaurant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Restaurants';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+              readonly users: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Users';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'outlets';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly outletId: { readonly column: 'outlet_id' };
+                readonly outletName: { readonly column: 'outlet_name' };
+                readonly phoneNumber: { readonly column: 'phone_number' };
+                readonly restaurantId: { readonly column: 'restaurant_id' };
+                readonly status: { readonly column: 'status' };
               };
             };
           };
@@ -1401,11 +2241,130 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Restaurants: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deletionRequestedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deletionScheduledFor: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly restaurantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly restaurantName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly categories: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Categories';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+              readonly inventoryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Inventory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+              readonly menuItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MenuItems';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+              readonly outlets: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Outlets';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['restaurantId'];
+                  readonly targetFields: readonly ['restaurantId'];
+                };
+              };
+              readonly owner: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Users';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'restaurants';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deletionRequestedAt: { readonly column: 'deletion_requested_at' };
+                readonly deletionScheduledFor: { readonly column: 'deletion_scheduled_for' };
+                readonly ownerId: { readonly column: 'owner_id' };
+                readonly restaurantId: { readonly column: 'restaurant_id' };
+                readonly restaurantName: { readonly column: 'restaurant_name' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
           readonly Users: {
             readonly fields: {
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly outletId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly password: {
                 readonly nullable: false;
@@ -1440,12 +2399,37 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['cashier_id'];
                 };
               };
+              readonly outlet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Outlets';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['outletId'];
+                  readonly targetFields: readonly ['outletId'];
+                };
+              };
+              readonly ownedRestaurant: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Restaurants';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Users';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly email: { readonly column: 'email' };
+                readonly outletId: { readonly column: 'outlet_id' };
                 readonly password: { readonly column: 'password' };
                 readonly phoneNumber: { readonly column: 'phoneNumber' };
                 readonly role: { readonly column: 'role' };
@@ -1473,6 +2457,13 @@ type ContractBase = Omit<
               { readonly name: 'PIECE'; readonly value: 'PIECE' },
             ];
           };
+          readonly OutletStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
+            ];
+          };
           readonly PaymentMethod: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1486,6 +2477,14 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'PAID'; readonly value: 'PAID' },
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            ];
+          };
+          readonly RestaurantStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
+              { readonly name: 'PENDING_DELETION'; readonly value: 'PENDING_DELETION' },
             ];
           };
           readonly UserRole: {
@@ -1509,6 +2508,10 @@ type ContractBase = Omit<
             { readonly name: 'ML'; readonly value: 'ML' },
             { readonly name: 'PIECE'; readonly value: 'PIECE' },
           ];
+          readonly OutletStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
+          ];
           readonly PaymentMethod: readonly [
             { readonly name: 'CASH'; readonly value: 'CASH' },
             { readonly name: 'UPI'; readonly value: 'UPI' },
@@ -1517,6 +2520,11 @@ type ContractBase = Omit<
           readonly PaymentStatus: readonly [
             { readonly name: 'PAID'; readonly value: 'PAID' },
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
+          ];
+          readonly RestaurantStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'DISABLED'; readonly value: 'DISABLED' },
+            { readonly name: 'PENDING_DELETION'; readonly value: 'PENDING_DELETION' },
           ];
           readonly UserRole: readonly [
             { readonly name: 'CASHIER'; readonly value: 'CASHIER' },
@@ -1572,6 +2580,18 @@ type ContractBase = Omit<
             readonly kind: 'generator';
             readonly params: { readonly precision: 3 };
           };
+          readonly ref: {
+            readonly entry: 'categories';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
           readonly onUpdate: {
             readonly id: 'timestampNow';
             readonly kind: 'generator';
@@ -1580,6 +2600,47 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'inventory';
             readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'outlet_inventory';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'outlets';
+            readonly field: 'created_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'restaurants';
+            readonly field: 'created_at';
             readonly namespace: 'public';
           };
         },

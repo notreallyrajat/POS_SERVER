@@ -16,6 +16,10 @@
       "model": "Bills",
       "namespace": "public"
     },
+    "categories": {
+      "model": "Categories",
+      "namespace": "public"
+    },
     "inventory": {
       "model": "Inventory",
       "namespace": "public"
@@ -24,12 +28,24 @@
       "model": "MenuItems",
       "namespace": "public"
     },
+    "outlet_inventory": {
+      "model": "OutletInventory",
+      "namespace": "public"
+    },
+    "outlets": {
+      "model": "Outlets",
+      "namespace": "public"
+    },
     "recipe_items": {
       "model": "Recipe_Items",
       "namespace": "public"
     },
     "recipes": {
       "model": "Recipes",
+      "namespace": "public"
+    },
+    "restaurants": {
+      "model": "Restaurants",
       "namespace": "public"
     }
   },
@@ -75,6 +91,19 @@
               }
             ]
           },
+          "OutletStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ACTIVE",
+                "value": "ACTIVE"
+              },
+              {
+                "name": "DISABLED",
+                "value": "DISABLED"
+              }
+            ]
+          },
           "PaymentMethod": {
             "codecId": "pg/text@1",
             "members": [
@@ -102,6 +131,23 @@
               {
                 "name": "PENDING",
                 "value": "PENDING"
+              }
+            ]
+          },
+          "RestaurantStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ACTIVE",
+                "value": "ACTIVE"
+              },
+              {
+                "name": "DISABLED",
+                "value": "DISABLED"
+              },
+              {
+                "name": "PENDING_DELETION",
+                "value": "PENDING_DELETION"
               }
             ]
           },
@@ -290,6 +336,13 @@
                   "kind": "scalar"
                 }
               },
+              "outletId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "payment_method": {
                 "nullable": false,
                 "type": {
@@ -370,6 +423,22 @@
                   "model": "Users",
                   "namespace": "public"
                 }
+              },
+              "outlet": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "Outlets",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -382,6 +451,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "outletId": {
+                  "column": "outlet_id"
                 },
                 "payment_method": {
                   "column": "payment_method"
@@ -398,6 +470,92 @@
               },
               "namespaceId": "public",
               "table": "bills"
+            }
+          },
+          "Categories": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "restaurantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "menuItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "categoryId"
+                  ]
+                },
+                "to": {
+                  "model": "MenuItems",
+                  "namespace": "public"
+                }
+              },
+              "restaurant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Restaurants",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "restaurantId": {
+                  "column": "restaurant_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "categories"
             }
           },
           "Inventory": {
@@ -427,15 +585,11 @@
                   "kind": "scalar"
                 }
               },
-              "qty": {
+              "restaurantId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 3
-                  }
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "type": {
@@ -476,6 +630,21 @@
               }
             },
             "relations": {
+              "outletInventory": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "inventoryId"
+                  ]
+                },
+                "to": {
+                  "model": "OutletInventory",
+                  "namespace": "public"
+                }
+              },
               "recipeItems": {
                 "cardinality": "1:N",
                 "on": {
@@ -488,6 +657,22 @@
                 },
                 "to": {
                   "model": "Recipe_Items",
+                  "namespace": "public"
+                }
+              },
+              "restaurant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Restaurants",
                   "namespace": "public"
                 }
               }
@@ -503,8 +688,8 @@
                 "item_name": {
                   "column": "item_name"
                 },
-                "qty": {
-                  "column": "qty"
+                "restaurantId": {
+                  "column": "restaurant_id"
                 },
                 "type": {
                   "column": "type"
@@ -522,6 +707,13 @@
           },
           "MenuItems": {
             "fields": {
+              "categoryId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -533,6 +725,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "restaurantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -564,6 +763,22 @@
                   "namespace": "public"
                 }
               },
+              "category": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "categoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Categories",
+                  "namespace": "public"
+                }
+              },
               "recipe": {
                 "cardinality": "1:1",
                 "nullable": true,
@@ -579,15 +794,37 @@
                   "model": "Recipes",
                   "namespace": "public"
                 }
+              },
+              "restaurant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Restaurants",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "categoryId": {
+                  "column": "category_id"
+                },
                 "id": {
                   "column": "id"
                 },
                 "name": {
                   "column": "name"
+                },
+                "restaurantId": {
+                  "column": "restaurant_id"
                 },
                 "selling_price": {
                   "column": "selling_price"
@@ -595,6 +832,273 @@
               },
               "namespaceId": "public",
               "table": "menu_items"
+            }
+          },
+          "OutletInventory": {
+            "fields": {
+              "cost_price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inventoryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "outletId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "qty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "inventory": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "inventoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Inventory",
+                  "namespace": "public"
+                }
+              },
+              "outlet": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "Outlets",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cost_price": {
+                  "column": "cost_price"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "inventoryId": {
+                  "column": "inventory_id"
+                },
+                "outletId": {
+                  "column": "outlet_id"
+                },
+                "qty": {
+                  "column": "qty"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "outlet_inventory"
+            }
+          },
+          "Outlets": {
+            "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "outletId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "outletName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phoneNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "restaurantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OutletStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "bills": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "Bills",
+                  "namespace": "public"
+                }
+              },
+              "outletInventory": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "OutletInventory",
+                  "namespace": "public"
+                }
+              },
+              "restaurant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Restaurants",
+                  "namespace": "public"
+                }
+              },
+              "users": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "Users",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "outletId": {
+                  "column": "outlet_id"
+                },
+                "outletName": {
+                  "column": "outlet_name"
+                },
+                "phoneNumber": {
+                  "column": "phone_number"
+                },
+                "restaurantId": {
+                  "column": "restaurant_id"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "outlets"
             }
           },
           "Recipe_Items": {
@@ -748,12 +1252,192 @@
               "table": "recipes"
             }
           },
+          "Restaurants": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deletionRequestedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deletionScheduledFor": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "ownerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "restaurantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "restaurantName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RestaurantStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "categories": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Categories",
+                  "namespace": "public"
+                }
+              },
+              "inventoryItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Inventory",
+                  "namespace": "public"
+                }
+              },
+              "menuItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "MenuItems",
+                  "namespace": "public"
+                }
+              },
+              "outlets": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "restaurantId"
+                  ],
+                  "targetFields": [
+                    "restaurantId"
+                  ]
+                },
+                "to": {
+                  "model": "Outlets",
+                  "namespace": "public"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ownerId"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Users",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deletionRequestedAt": {
+                  "column": "deletion_requested_at"
+                },
+                "deletionScheduledFor": {
+                  "column": "deletion_scheduled_for"
+                },
+                "ownerId": {
+                  "column": "owner_id"
+                },
+                "restaurantId": {
+                  "column": "restaurant_id"
+                },
+                "restaurantName": {
+                  "column": "restaurant_name"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "restaurants"
+            }
+          },
           "Users": {
             "fields": {
               "email": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "outletId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -814,12 +1498,47 @@
                   "model": "Bills",
                   "namespace": "public"
                 }
+              },
+              "outlet": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "outletId"
+                  ],
+                  "targetFields": [
+                    "outletId"
+                  ]
+                },
+                "to": {
+                  "model": "Outlets",
+                  "namespace": "public"
+                }
+              },
+              "ownedRestaurant": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "Restaurants",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
                 "email": {
                   "column": "email"
+                },
+                "outletId": {
+                  "column": "outlet_id"
                 },
                 "password": {
                   "column": "password"
@@ -864,6 +1583,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "outlet_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "password": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -904,8 +1628,38 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Users_outlet_id_idx_a8504d25"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Users"
+                  },
+                  "target": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlets"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "outlet_id"
+                  ],
+                  "name": "Users_outlet_id_idx_a8504d25",
+                  "prefix": "Users_outlet_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "userid"
@@ -1098,6 +1852,11 @@
                   },
                   "nullable": false
                 },
+                "outlet_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "payment_method": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1167,6 +1926,26 @@
                     "namespaceId": "public",
                     "tableName": "Users"
                   }
+                },
+                {
+                  "index": {
+                    "name": "bills_outlet_id_idx_a8504d25"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bills"
+                  },
+                  "target": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlets"
+                  }
                 }
               ],
               "indexes": [
@@ -1177,6 +1956,23 @@
                   "name": "bills_cashier_id_idx_5c8b2bf9",
                   "prefix": "bills_cashier_id_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "outlet_id",
+                    "created_at"
+                  ],
+                  "name": "bills_outlet_id_created_at_idx_b6910c12",
+                  "prefix": "bills_outlet_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "outlet_id"
+                  ],
+                  "name": "bills_outlet_id_idx_a8504d25",
+                  "prefix": "bills_outlet_id_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -1185,6 +1981,82 @@
                 ]
               },
               "uniques": []
+            },
+            "categories": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "restaurant_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "categories_restaurant_id_idx_5fa03bd5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "categories"
+                  },
+                  "target": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "restaurants"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "restaurant_id"
+                  ],
+                  "name": "categories_restaurant_id_idx_5fa03bd5",
+                  "prefix": "categories_restaurant_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "restaurant_id",
+                    "name"
+                  ]
+                }
+              ]
             },
             "inventory": {
               "checks": [
@@ -1227,18 +2099,10 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "qty": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "dataType": "pg/numeric",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0.000"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 10,
-                    "scale": 3
-                  }
+                "restaurant_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
                 },
                 "type": {
                   "codecId": "pg/text@1",
@@ -1271,8 +2135,38 @@
                   }
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "inventory_restaurant_id_idx_5fa03bd5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "inventory"
+                  },
+                  "target": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "restaurants"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "restaurant_id"
+                  ],
+                  "name": "inventory_restaurant_id_idx_5fa03bd5",
+                  "prefix": "inventory_restaurant_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1281,6 +2175,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "restaurant_id",
                     "item_name"
                   ]
                 }
@@ -1288,6 +2183,11 @@
             },
             "menu_items": {
               "columns": {
+                "category_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1302,6 +2202,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "restaurant_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "selling_price": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -1312,11 +2217,307 @@
                   }
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "menu_items_category_id_idx_da7213d4"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "category_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "menu_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "categories"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "menu_items_restaurant_id_idx_5fa03bd5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "menu_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "restaurants"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "category_id"
+                  ],
+                  "name": "menu_items_category_id_idx_da7213d4",
+                  "prefix": "menu_items_category_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "restaurant_id"
+                  ],
+                  "name": "menu_items_restaurant_id_idx_5fa03bd5",
+                  "prefix": "menu_items_restaurant_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "restaurant_id",
+                    "name"
+                  ]
+                }
+              ]
+            },
+            "outlet_inventory": {
+              "columns": {
+                "cost_price": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inventory_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "outlet_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "qty": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "outlet_inventory_inventory_id_idx_d5937af2"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "inventory_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlet_inventory"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "inventory"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "outlet_inventory_outlet_id_idx_a8504d25"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlet_inventory"
+                  },
+                  "target": {
+                    "columns": [
+                      "outlet_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlets"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "inventory_id"
+                  ],
+                  "name": "outlet_inventory_inventory_id_idx_d5937af2",
+                  "prefix": "outlet_inventory_inventory_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "outlet_id"
+                  ],
+                  "name": "outlet_inventory_outlet_id_idx_a8504d25",
+                  "prefix": "outlet_inventory_outlet_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "outlet_id",
+                    "inventory_id"
+                  ]
+                }
+              ]
+            },
+            "outlets": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ACTIVE', 'DISABLED')",
+                  "name": "outlets_status_check_56c81764",
+                  "prefix": "outlets_status_check"
+                }
+              ],
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "outlet_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "outlet_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone_number": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "restaurant_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ACTIVE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OutletStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "outlets_restaurant_id_idx_5fa03bd5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "outlets"
+                  },
+                  "target": {
+                    "columns": [
+                      "restaurant_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "restaurants"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "restaurant_id"
+                  ],
+                  "name": "outlets_restaurant_id_idx_5fa03bd5",
+                  "prefix": "outlets_restaurant_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "outlet_id"
                 ]
               },
               "uniques": []
@@ -1480,6 +2681,112 @@
                   ]
                 }
               ]
+            },
+            "restaurants": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('ACTIVE', 'DISABLED', 'PENDING_DELETION')",
+                  "name": "restaurants_status_check_dad69775",
+                  "prefix": "restaurants_status_check"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "deletion_requested_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "deletion_scheduled_for": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "owner_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "restaurant_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "restaurant_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ACTIVE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RestaurantStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "owner_id"
+                    ]
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "owner_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "restaurants"
+                  },
+                  "target": {
+                    "columns": [
+                      "userid"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Users"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "restaurant_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "owner_id"
+                  ]
+                }
+              ]
             }
           },
           "valueSet": {
@@ -1500,6 +2807,13 @@
                 "PIECE"
               ]
             },
+            "OutletStatus": {
+              "kind": "valueSet",
+              "values": [
+                "ACTIVE",
+                "DISABLED"
+              ]
+            },
             "PaymentMethod": {
               "kind": "valueSet",
               "values": [
@@ -1513,6 +2827,14 @@
               "values": [
                 "PAID",
                 "PENDING"
+              ]
+            },
+            "RestaurantStatus": {
+              "kind": "valueSet",
+              "values": [
+                "ACTIVE",
+                "DISABLED",
+                "PENDING_DELETION"
               ]
             },
             "UserRole": {
@@ -1529,10 +2851,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "15381341d29d32f17086f82030d376d08c70b71f11158b59c1f9b01e97e39791"
+    "storageHash": "0b4c616f58bd0eed0d767d1951260fb5c274efd954093dac204554e132aab12a"
   },
   "execution": {
-    "executionHash": "e850e4ec28257702010658740eac3cd0f1277d80bc280bb8e26287325537ca68",
+    "executionHash": "368f4bb5986c23a1b1258e4880b6a06584292d2a0c317d1537df4956be3e6845",
     "mutations": {
       "defaults": [
         {
@@ -1557,6 +2879,20 @@
               "precision": 3
             }
           },
+          "ref": {
+            "entry": "categories",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
           "onUpdate": {
             "id": "timestampNow",
             "kind": "generator",
@@ -1567,6 +2903,55 @@
           "ref": {
             "entry": "inventory",
             "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "outlet_inventory",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "outlets",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "restaurants",
+            "field": "created_at",
             "namespace": "public"
           }
         }

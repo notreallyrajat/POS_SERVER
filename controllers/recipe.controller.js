@@ -5,7 +5,6 @@ const createRecipe = async (req, res) => {
     try {
         const { menu_item_id, ingredients } = req.body;
 
-        // 1. Validate menu_item_id
         const menuItemId = Number(menu_item_id);
 
         if (!Number.isInteger(menuItemId) || menuItemId <= 0) {
@@ -15,7 +14,6 @@ const createRecipe = async (req, res) => {
             });
         }
 
-        // 2. Validate ingredients array
         if (!Array.isArray(ingredients) || ingredients.length === 0) {
             return res.status(400).json({
                 success: false,
@@ -23,9 +21,7 @@ const createRecipe = async (req, res) => {
             });
         }
 
-        // 3. Validate individual ingredients
         const seenInventoryIds = new Set();
-
         const cleanIngredients = [];
 
         for (const ingredient of ingredients) {
@@ -68,19 +64,18 @@ const createRecipe = async (req, res) => {
             });
         }
 
-        // 4. Check menu item exists
+        // Check menu item exists and belongs to the user's restaurant
         const menuItem = await db.orm.public.MenuItems
             .whereUnique({ id: menuItemId })
             .first();
 
-        if (!menuItem) {
+        if (!menuItem || menuItem.restaurantId !== req.user.restaurantId) {
             return res.status(404).json({
                 success: false,
                 message: "Menu item not found"
             });
         }
 
-        // 5. Check whether recipe already exists
         const existingRecipe = await db.orm.public.Recipes
             .whereUnique({ menu_item_id: menuItemId })
             .first();
@@ -92,29 +87,21 @@ const createRecipe = async (req, res) => {
             });
         }
 
-       // 6. Check whether all inventory items exist
+        // Check all inventory items exist and belong to the user's restaurant
+        for (const ingredient of cleanIngredients) {
+            const inventoryItem = await db.orm.public.Inventory
+                .whereUnique({ id: ingredient.inventory_id })
+                .first();
 
-const inventoryItems = [];
-
-for (const ingredient of cleanIngredients) {
-    const inventoryItem = await db.orm.public.Inventory
-        .whereUnique({ id: ingredient.inventory_id })
-        .first();
-
-    if (!inventoryItem) {
-        return res.status(404).json({
-            success: false,
-            message: `Inventory item with ID ${ingredient.inventory_id} not found`
-        });
-    }
-
-    inventoryItems.push(inventoryItem);
-}
-        // 7. Create recipe and recipe items
-        // Use a database transaction so all records succeed or roll back together.
+            if (!inventoryItem || inventoryItem.restaurantId !== req.user.restaurantId) {
+                return res.status(404).json({
+                    success: false,
+                    message: `Inventory item with ID ${ingredient.inventory_id} not found`
+                });
+            }
+        }
 
         const result = await db.transaction(async (tx) => {
-
             const recipe = await tx.orm.public.Recipes.create({
                 menu_item_id: menuItemId
             });
@@ -142,7 +129,6 @@ for (const ingredient of cleanIngredients) {
             message: "Recipe created successfully",
             data: result
         });
-
     } catch (error) {
         console.error("Create Recipe Error:", error);
 
@@ -167,14 +153,17 @@ for (const ingredient of cleanIngredients) {
     }
 };
 
-
 const getAllRecipes = async (req, res) => {
     try {
-        const recipes = await db.orm.public.Recipes
+        const allRecipes = await db.orm.public.Recipes
             .include("menuItem")
             .include("recipeItems", (ri) => ri.include("inventory"))
             .orderBy((r) => r.id.asc())
             .all();
+
+        const recipes = allRecipes.filter(
+            (r) => r.menuItem && r.menuItem.restaurantId === req.user.restaurantId
+        );
 
         return res.status(200).json({
             success: true,

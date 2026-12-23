@@ -1,12 +1,12 @@
-import { settoken } from "../services/auth.service.js";
+import { AuthError, settoken } from "../services/auth.service.js";
+import { resolveTargetOutletId, TenantScopeError } from "../middleware/middleware.auth.js";
 import bcrypt from "bcrypt";
 import { db } from "../src/prisma/db.ts";
 
 const registerUser = async (req, res) => {
     try {
-        const { username, phoneNumber, email, password, role } = req.body;
+        const { username, phoneNumber, email, password, role, outletId } = req.body;
 
-        // Validate required fields
         if (!username || !phoneNumber || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -37,34 +37,56 @@ const registerUser = async (req, res) => {
             });
         }
 
-        // Validate role only if provided
+        const targetRole = role === undefined ? "CASHIER" : role;
         const allowedRoles = ["CASHIER", "ADMIN", "OWNER"];
 
-        if (role !== undefined && !allowedRoles.includes(role)) {
+        if (!allowedRoles.includes(targetRole)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid role. Allowed roles: CASHIER, ADMIN, OWNER"
             });
         }
 
-        // Hash password
+        // Enforce role creation rules:
+        // - OWNER cannot be created via API (provisioned exclusively by Craxnet)
+        // - ADMIN can only create CASHIER
+        // - OWNER can create ADMIN or CASHIER
+        if (targetRole === "OWNER") {
+            return res.status(403).json({
+                success: false,
+                message: "Owner accounts can only be provisioned by Craxnet"
+            });
+        }
+
+        if (req.user.role === "ADMIN" && targetRole !== "CASHIER") {
+            return res.status(403).json({
+                success: false,
+                message: "Admins can only create CASHIER accounts"
+            });
+        }
+
+        if (req.user.role === "CASHIER") {
+            return res.status(403).json({
+                success: false,
+                message: "Cashiers cannot create user accounts"
+            });
+        }
+
+        const targetOutletId = await resolveTargetOutletId(req, outletId, {
+            required: true,
+            requireActive: true
+        });
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Prepare user data
-        const userData = {
+        const user = await db.orm.public.Users.create({
             username: cleanUsername,
             phoneNumber: cleanPhone,
             email: cleanEmail,
-            password: hashedPassword
-        };
-
-        // Include role only if provided
-        if (role !== undefined) {
-            userData.role = role;
-        }
-
-        // Create user
-        const user = await db.orm.public.Users.create(userData);
+            password: hashedPassword,
+            role: targetRole,
+            outletId: targetOutletId
+        });
 
         return res.status(201).json({
             success: true,
@@ -74,12 +96,19 @@ const registerUser = async (req, res) => {
                 username: user.username,
                 phoneNumber: user.phoneNumber,
                 email: user.email,
-                role: user.role
+                role: user.role,
+                outletId: user.outletId
             }
         });
-
     } catch (error) {
         console.error("Registration error:", error);
+
+        if (error instanceof TenantScopeError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
 
         if (error.sqlState === "23505") {
             return res.status(409).json({
@@ -99,7 +128,6 @@ const signin = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Validate required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -107,10 +135,8 @@ const signin = async (req, res) => {
             });
         }
 
-        // Generate JWT using authentication service
         const result = await settoken(email, password);
 
-        // Set JWT in browser cookie
         res.cookie("token", result.token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -118,18 +144,16 @@ const signin = async (req, res) => {
             maxAge: 24 * 60 * 60 * 1000
         });
 
-        // Return token for Android/iOS clients
         return res.status(200).json({
             success: true,
             message: "Login successful",
             token: result.token
         });
-
     } catch (error) {
         console.error("Signin error:", error);
 
-        if (error.message === "Email or password does not match") {
-            return res.status(401).json({
+        if (error instanceof AuthError) {
+            return res.status(error.statusCode).json({
                 success: false,
                 message: error.message
             });
@@ -142,6 +166,4 @@ const signin = async (req, res) => {
     }
 };
 
-
-
-export {registerUser,signin}
+export { registerUser, signin };

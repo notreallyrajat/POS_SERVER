@@ -1,5 +1,6 @@
 import { db } from "../src/prisma/db.ts";
 import { BigNumber } from "@prisma/orm-postgres/runtime";
+import { resolveTargetOutletId, TenantScopeError } from "../middleware/middleware.auth.js";
 
 class ReportError extends Error {
     constructor(message, statusCode = 400) {
@@ -59,13 +60,43 @@ const summarizeBills = (bills) => {
     };
 };
 
-const generateReportData = async (startDate, endDate, includeDailyBreakdown = false) => {
-    const bills = await db.orm.public.Bills
-        .where({ payment_status: "PAID" })
-        .where((b) => b.created_at.gte(startDate))
-        .where((b) => b.created_at.lt(endDate))
-        .orderBy((b) => b.created_at.asc())
-        .all();
+const resolveAuthorizedReportOutletIds = async (req) => {
+    if (req.user.role === "ADMIN") {
+        const targetOutletId = await resolveTargetOutletId(req, req.query?.outletId, {
+            required: true,
+            requireActive: false
+        });
+        return [targetOutletId];
+    }
+
+    if (req.user.role === "OWNER") {
+        if (req.query?.outletId !== undefined && req.query.outletId !== "") {
+            const targetOutletId = await resolveTargetOutletId(req, req.query.outletId, {
+                required: true,
+                requireActive: false
+            });
+            return [targetOutletId];
+        }
+
+        const outlets = await db.orm.public.Outlets
+            .where({ restaurantId: req.user.restaurantId })
+            .all();
+        return outlets.map((o) => o.outletId);
+    }
+
+    throw new TenantScopeError("Access denied", 403);
+};
+
+const generateReportData = async (outletIds, startDate, endDate, includeDailyBreakdown = false) => {
+    const bills = outletIds.length === 0
+        ? []
+        : await db.orm.public.Bills
+            .where((b) => b.outletId.in(outletIds))
+            .where({ payment_status: "PAID" })
+            .where((b) => b.created_at.gte(startDate))
+            .where((b) => b.created_at.lt(endDate))
+            .orderBy((b) => b.created_at.asc())
+            .all();
 
     const summary = summarizeBills(bills);
 
@@ -96,10 +127,11 @@ const generateReportData = async (startDate, endDate, includeDailyBreakdown = fa
 
 const getDailyReport = async (req, res) => {
     try {
+        const outletIds = await resolveAuthorizedReportOutletIds(req);
         const startDate = parseDateParam(req.query?.date);
         const endDate = new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
 
-        const report = await generateReportData(startDate, endDate, false);
+        const report = await generateReportData(outletIds, startDate, endDate, false);
 
         return res.status(200).json({
             success: true,
@@ -111,7 +143,7 @@ const getDailyReport = async (req, res) => {
     } catch (error) {
         console.error("Daily Report Error:", error);
 
-        if (error instanceof ReportError) {
+        if (error instanceof ReportError || error instanceof TenantScopeError) {
             return res.status(error.statusCode).json({
                 success: false,
                 message: error.message
@@ -127,15 +159,15 @@ const getDailyReport = async (req, res) => {
 
 const getWeeklyReport = async (req, res) => {
     try {
+        const outletIds = await resolveAuthorizedReportOutletIds(req);
         const targetDate = parseDateParam(req.query?.date);
 
-        // ISO week: Monday (1) to Sunday (7)
         const dayOfWeek = targetDate.getUTCDay() || 7;
         const startDate = new Date(targetDate.getTime() - (dayOfWeek - 1) * 24 * 60 * 60 * 1000);
         const endDate = new Date(startDate.getTime() + 7 * 24 * 60 * 60 * 1000);
         const inclusiveEndDate = new Date(endDate.getTime() - 24 * 60 * 60 * 1000);
 
-        const report = await generateReportData(startDate, endDate, true);
+        const report = await generateReportData(outletIds, startDate, endDate, true);
 
         return res.status(200).json({
             success: true,
@@ -148,7 +180,7 @@ const getWeeklyReport = async (req, res) => {
     } catch (error) {
         console.error("Weekly Report Error:", error);
 
-        if (error instanceof ReportError) {
+        if (error instanceof ReportError || error instanceof TenantScopeError) {
             return res.status(error.statusCode).json({
                 success: false,
                 message: error.message
@@ -164,6 +196,7 @@ const getWeeklyReport = async (req, res) => {
 
 const getMonthlyReport = async (req, res) => {
     try {
+        const outletIds = await resolveAuthorizedReportOutletIds(req);
         const now = new Date();
         const year = req.query?.year !== undefined ? Number(req.query.year) : now.getUTCFullYear();
         const month = req.query?.month !== undefined ? Number(req.query.month) : now.getUTCMonth() + 1;
@@ -179,7 +212,7 @@ const getMonthlyReport = async (req, res) => {
         const startDate = new Date(Date.UTC(year, month - 1, 1));
         const endDate = new Date(Date.UTC(year, month, 1));
 
-        const report = await generateReportData(startDate, endDate, true);
+        const report = await generateReportData(outletIds, startDate, endDate, true);
 
         return res.status(200).json({
             success: true,
@@ -192,7 +225,7 @@ const getMonthlyReport = async (req, res) => {
     } catch (error) {
         console.error("Monthly Report Error:", error);
 
-        if (error instanceof ReportError) {
+        if (error instanceof ReportError || error instanceof TenantScopeError) {
             return res.status(error.statusCode).json({
                 success: false,
                 message: error.message
@@ -206,4 +239,74 @@ const getMonthlyReport = async (req, res) => {
     }
 };
 
-export { getDailyReport, getWeeklyReport, getMonthlyReport };
+const getOwnerSummaryReport = async (req, res) => {
+    try {
+        const outlets = await db.orm.public.Outlets
+            .where({ restaurantId: req.user.restaurantId })
+            .orderBy((o) => o.outletId.asc())
+            .all();
+
+        const outletIds = outlets.map((o) => o.outletId);
+
+        let billsQuery = outletIds.length === 0
+            ? []
+            : await db.orm.public.Bills
+                .where((b) => b.outletId.in(outletIds))
+                .where({ payment_status: "PAID" })
+                .all();
+
+        if (req.query?.startDate) {
+            const start = parseDateParam(req.query.startDate);
+            billsQuery = billsQuery.filter((b) => new Date(b.created_at) >= start);
+        }
+
+        if (req.query?.endDate) {
+            const end = new Date(parseDateParam(req.query.endDate).getTime() + 24 * 60 * 60 * 1000);
+            billsQuery = billsQuery.filter((b) => new Date(b.created_at) < end);
+        }
+
+        const billsByOutlet = new Map();
+        for (const outlet of outlets) {
+            billsByOutlet.set(outlet.outletId, []);
+        }
+        for (const bill of billsQuery) {
+            if (billsByOutlet.has(bill.outletId)) {
+                billsByOutlet.get(bill.outletId).push(bill);
+            }
+        }
+
+        const overall = summarizeBills(billsQuery);
+        const outletBreakdown = outlets.map((outlet) => ({
+            outletId: outlet.outletId,
+            outletName: outlet.outletName,
+            status: outlet.status,
+            ...summarizeBills(billsByOutlet.get(outlet.outletId) || [])
+        }));
+
+        return res.status(200).json({
+            success: true,
+            message: "Owner analytics summary fetched successfully",
+            data: {
+                restaurantId: req.user.restaurantId,
+                overall,
+                outlets: outletBreakdown
+            }
+        });
+    } catch (error) {
+        console.error("Owner Summary Error:", error);
+
+        if (error instanceof ReportError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error while generating owner summary"
+        });
+    }
+};
+
+export { getDailyReport, getWeeklyReport, getMonthlyReport, getOwnerSummaryReport };

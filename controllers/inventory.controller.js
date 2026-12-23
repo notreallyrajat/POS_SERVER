@@ -1,5 +1,6 @@
 import { db } from "../src/prisma/db.ts";
 import { BigNumber } from "@prisma/orm-postgres/runtime";
+import { resolveTargetOutletId, TenantScopeError } from "../middleware/middleware.auth.js";
 
 const parseCostPrice = (value) => {
     if (
@@ -26,9 +27,8 @@ const parseCostPrice = (value) => {
 
 const createInventoryItem = async (req, res) => {
     try {
-        const { item_name, qty, cost_price, unit, type } = req.body;
+        const { item_name, qty, cost_price, unit, type, outletId } = req.body;
 
-        // 1. Validate required fields
         if (
             item_name === undefined ||
             qty === undefined ||
@@ -42,7 +42,6 @@ const createInventoryItem = async (req, res) => {
             });
         }
 
-        // 2. Validate input types
         if (
             typeof item_name !== "string" ||
             !["number", "string"].includes(typeof qty) ||
@@ -81,7 +80,6 @@ const createInventoryItem = async (req, res) => {
             });
         }
 
-        // 3. Validate enums
         const allowedUnits = ["KG", "GRAM", "LITRE", "ML", "PIECE"];
         const allowedTypes = ["RAW_MATERIAL", "PACKAGED_GOOD"];
 
@@ -99,24 +97,49 @@ const createInventoryItem = async (req, res) => {
             });
         }
 
-        // 4. Create inventory item
-        const item = await db.orm.public.Inventory.create({
-            item_name: cleanName,
-            qty: new BigNumber(String(quantity)),
-            cost_price: parsedCost.value,
-            unit,
-            type
+        const targetOutletId = await resolveTargetOutletId(
+            req,
+            outletId ?? req.query?.outletId,
+            { required: true, requireActive: true }
+        );
+
+        const result = await db.transaction(async (tx) => {
+            const item = await tx.orm.public.Inventory.create({
+                restaurantId: req.user.restaurantId,
+                item_name: cleanName,
+                cost_price: parsedCost.value,
+                unit,
+                type
+            });
+
+            const outletStock = await tx.orm.public.OutletInventory.create({
+                outletId: targetOutletId,
+                inventoryId: item.id,
+                qty: new BigNumber(String(quantity)),
+                cost_price: parsedCost.value
+            });
+
+            return {
+                ...item,
+                qty: outletStock.qty,
+                outletId: targetOutletId
+            };
         });
 
-        // 5. Send response
         return res.status(201).json({
             success: true,
             message: "Inventory item created successfully",
-            item
+            item: result
         });
-
     } catch (error) {
         console.error("Inventory creation error:", error);
+
+        if (error instanceof TenantScopeError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
 
         if (error.sqlState === "23505") {
             return res.status(409).json({
@@ -132,13 +155,11 @@ const createInventoryItem = async (req, res) => {
     }
 };
 
-
 const addInventoryQuantity = async (req, res) => {
     try {
         const id = Number(req.params.id);
-        const { qty, cost_price } = req.body;
+        const { qty, cost_price, outletId } = req.body;
 
-        // 1. Validate item ID
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 success: false,
@@ -146,7 +167,6 @@ const addInventoryQuantity = async (req, res) => {
             });
         }
 
-        // 2. Validate quantity
         if (
             qty === undefined ||
             !["number", "string"].includes(typeof qty) ||
@@ -186,22 +206,38 @@ const addInventoryQuantity = async (req, res) => {
             parsedCost = costCheck.value;
         }
 
-        // 3. Add quantity (and update weighted average cost if cost_price provided)
-        let updatedItem;
+        const targetOutletId = await resolveTargetOutletId(
+            req,
+            outletId ?? req.query?.outletId,
+            { required: true, requireActive: true }
+        );
+
         const addedQty = new BigNumber(String(qty));
 
-        if (parsedCost) {
-            updatedItem = await db.transaction(async (tx) => {
-                const existing = await tx.orm.public.Inventory
-                    .whereUnique({ id })
-                    .first();
+        const updatedItem = await db.transaction(async (tx) => {
+            const inventoryItem = await tx.orm.public.Inventory
+                .whereUnique({ id })
+                .first();
 
-                if (!existing) {
-                    return null;
-                }
+            if (!inventoryItem || inventoryItem.restaurantId !== req.user.restaurantId) {
+                return null;
+            }
 
-                const oldQty = new BigNumber(String(existing.qty));
-                const oldCost = new BigNumber(String(existing.cost_price));
+            const existingStock = await tx.orm.public.OutletInventory
+                .where({ outletId: targetOutletId, inventoryId: id })
+                .first();
+
+            let outletStock;
+            if (!existingStock) {
+                outletStock = await tx.orm.public.OutletInventory.create({
+                    outletId: targetOutletId,
+                    inventoryId: id,
+                    qty: addedQty,
+                    cost_price: parsedCost ?? inventoryItem.cost_price
+                });
+            } else if (parsedCost) {
+                const oldQty = new BigNumber(String(existingStock.qty));
+                const oldCost = new BigNumber(String(existingStock.cost_price));
                 const newQty = oldQty.plus(addedQty);
 
                 const weightedCost = new BigNumber(
@@ -211,22 +247,29 @@ const addInventoryQuantity = async (req, res) => {
                         .toFixed(2)
                 );
 
-                return tx.orm.public.Inventory
-                    .where({ id })
+                outletStock = await tx.orm.public.OutletInventory
+                    .where({ id: existingStock.id })
                     .updateFirst({
                         qty: newQty,
                         cost_price: weightedCost
                     });
-            });
-        } else {
-            updatedItem = await db.orm.public.Inventory
-                .where({ id })
-                .updateFirst((item, { fns }) => ({
-                    qty: fns.add(item.qty, addedQty)
-                }));
-        }
+            } else {
+                outletStock = await tx.orm.public.OutletInventory
+                    .where({ id: existingStock.id })
+                    .updateFirst((item, { fns }) => ({
+                        qty: fns.add(item.qty, addedQty)
+                    }));
+            }
 
-        // 4. Check whether item exists
+            return {
+                ...inventoryItem,
+                qty: outletStock.qty,
+                cost_price: outletStock.cost_price,
+                updated_at: outletStock.updated_at,
+                outletId: targetOutletId
+            };
+        });
+
         if (!updatedItem) {
             return res.status(404).json({
                 success: false,
@@ -234,15 +277,20 @@ const addInventoryQuantity = async (req, res) => {
             });
         }
 
-        // 5. Send response
         return res.status(200).json({
             success: true,
             message: "Inventory quantity updated successfully",
             item: updatedItem
         });
-
     } catch (error) {
         console.error("Inventory quantity update error:", error);
+
+        if (error instanceof TenantScopeError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
 
         return res.status(500).json({
             success: false,
@@ -251,12 +299,10 @@ const addInventoryQuantity = async (req, res) => {
     }
 };
 
-
 const deleteInventoryItem = async (req, res) => {
     try {
         const id = Number(req.params.id);
 
-        // Validate ID
         if (!Number.isInteger(id) || id <= 0) {
             return res.status(400).json({
                 success: false,
@@ -264,18 +310,20 @@ const deleteInventoryItem = async (req, res) => {
             });
         }
 
-        // Delete the item using Prisma 8
-        const deletedItem = await db.orm.public.Inventory
+        const existing = await db.orm.public.Inventory
             .whereUnique({ id })
-            .deleteFirst();
+            .first();
 
-        // Check if item exists
-        if (!deletedItem) {
+        if (!existing || existing.restaurantId !== req.user.restaurantId) {
             return res.status(404).json({
                 success: false,
                 message: "Inventory item not found"
             });
         }
+
+        const deletedItem = await db.orm.public.Inventory
+            .whereUnique({ id })
+            .deleteFirst();
 
         return res.status(200).json({
             success: true,
@@ -285,9 +333,15 @@ const deleteInventoryItem = async (req, res) => {
                 item_name: deletedItem.item_name
             }
         });
-
     } catch (error) {
         console.error("Inventory deletion error:", error);
+
+        if (error.sqlState === "23503") {
+            return res.status(409).json({
+                success: false,
+                message: "Inventory item cannot be deleted because it is used in a recipe"
+            });
+        }
 
         return res.status(500).json({
             success: false,
@@ -296,10 +350,41 @@ const deleteInventoryItem = async (req, res) => {
     }
 };
 
-
 const getAllInventoryItems = async (req, res) => {
     try {
-        const items = await db.orm.public.Inventory.all();
+        const targetOutletId = await resolveTargetOutletId(req, req.query?.outletId, {
+            required: true,
+            requireActive: false
+        });
+
+        const [inventoryItems, outletStocks] = await Promise.all([
+            db.orm.public.Inventory
+                .where({ restaurantId: req.user.restaurantId })
+                .orderBy((i) => i.id.asc())
+                .all(),
+            db.orm.public.OutletInventory
+                .where({ outletId: targetOutletId })
+                .all()
+        ]);
+
+        const stockByInventoryId = new Map(
+            outletStocks.map((s) => [s.inventoryId, s])
+        );
+
+        const items = inventoryItems.map((item) => {
+            const stock = stockByInventoryId.get(item.id);
+            return {
+                id: item.id,
+                restaurantId: item.restaurantId,
+                outletId: targetOutletId,
+                item_name: item.item_name,
+                qty: stock ? stock.qty : "0.000",
+                cost_price: stock ? stock.cost_price : item.cost_price,
+                unit: item.unit,
+                type: item.type,
+                updated_at: stock ? stock.updated_at : item.updated_at
+            };
+        });
 
         return res.status(200).json({
             success: true,
@@ -310,6 +395,13 @@ const getAllInventoryItems = async (req, res) => {
     } catch (error) {
         console.error("Fetch inventory error:", error);
 
+        if (error instanceof TenantScopeError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message
+            });
+        }
+
         return res.status(500).json({
             success: false,
             message: "Internal server error"
@@ -317,5 +409,4 @@ const getAllInventoryItems = async (req, res) => {
     }
 };
 
-
-export {createInventoryItem,getAllInventoryItems,addInventoryQuantity,deleteInventoryItem}
+export { createInventoryItem, getAllInventoryItems, addInventoryQuantity, deleteInventoryItem };
