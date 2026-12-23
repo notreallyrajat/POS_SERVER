@@ -1,0 +1,49 @@
+[
+  {
+    "id": "alterNullability.dropNotNull.bills.cashier_id",
+    "label": "Drop NOT NULL on \"bills\".\"cashier_id\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cashier_id",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cashier_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "cashier_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cashier_id\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"cashier_id\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" ALTER COLUMN \"cashier_id\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cashier_id\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "cashier_id",
+          "YES"
+        ]
+      }
+    ]
+  }
+]

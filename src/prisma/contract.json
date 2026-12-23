@@ -1,0 +1,1605 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "roots": {
+    "Users": {
+      "model": "Users",
+      "namespace": "public"
+    },
+    "bill_items": {
+      "model": "Bill_Items",
+      "namespace": "public"
+    },
+    "bills": {
+      "model": "Bills",
+      "namespace": "public"
+    },
+    "inventory": {
+      "model": "Inventory",
+      "namespace": "public"
+    },
+    "menu_items": {
+      "model": "MenuItems",
+      "namespace": "public"
+    },
+    "recipe_items": {
+      "model": "Recipe_Items",
+      "namespace": "public"
+    },
+    "recipes": {
+      "model": "Recipes",
+      "namespace": "public"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "public": {
+        "enum": {
+          "InventoryType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "RAW_MATERIAL",
+                "value": "RAW_MATERIAL"
+              },
+              {
+                "name": "PACKAGED_GOOD",
+                "value": "PACKAGED_GOOD"
+              }
+            ]
+          },
+          "InventoryUnit": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "KG",
+                "value": "KG"
+              },
+              {
+                "name": "GRAM",
+                "value": "GRAM"
+              },
+              {
+                "name": "LITRE",
+                "value": "LITRE"
+              },
+              {
+                "name": "ML",
+                "value": "ML"
+              },
+              {
+                "name": "PIECE",
+                "value": "PIECE"
+              }
+            ]
+          },
+          "PaymentMethod": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CASH",
+                "value": "CASH"
+              },
+              {
+                "name": "UPI",
+                "value": "UPI"
+              },
+              {
+                "name": "CARD",
+                "value": "CARD"
+              }
+            ]
+          },
+          "PaymentStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PAID",
+                "value": "PAID"
+              },
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              }
+            ]
+          },
+          "UserRole": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CASHIER",
+                "value": "CASHIER"
+              },
+              {
+                "name": "ADMIN",
+                "value": "ADMIN"
+              },
+              {
+                "name": "OWNER",
+                "value": "OWNER"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Bill_Items": {
+            "fields": {
+              "bill_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "line_cost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "line_total": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "menu_item_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit_cost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "unit_price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "bill": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bill_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Bills",
+                  "namespace": "public"
+                }
+              },
+              "menuItem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "menu_item_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "MenuItems",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bill_id": {
+                  "column": "bill_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "line_cost": {
+                  "column": "line_cost"
+                },
+                "line_total": {
+                  "column": "line_total"
+                },
+                "menu_item_id": {
+                  "column": "menu_item_id"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "unit_cost": {
+                  "column": "unit_cost"
+                },
+                "unit_price": {
+                  "column": "unit_price"
+                }
+              },
+              "namespaceId": "public",
+              "table": "bill_items"
+            }
+          },
+          "Bills": {
+            "fields": {
+              "cashier_id": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "payment_method": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PaymentMethod",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "payment_status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PaymentStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "total_amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "total_cost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "billItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bill_id"
+                  ]
+                },
+                "to": {
+                  "model": "Bill_Items",
+                  "namespace": "public"
+                }
+              },
+              "cashier": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cashier_id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Users",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cashier_id": {
+                  "column": "cashier_id"
+                },
+                "created_at": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "payment_method": {
+                  "column": "payment_method"
+                },
+                "payment_status": {
+                  "column": "payment_status"
+                },
+                "total_amount": {
+                  "column": "total_amount"
+                },
+                "total_cost": {
+                  "column": "total_cost"
+                }
+              },
+              "namespaceId": "public",
+              "table": "bills"
+            }
+          },
+          "Inventory": {
+            "fields": {
+              "cost_price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "item_name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "qty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "InventoryType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "unit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "InventoryUnit",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "recipeItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "inventory_id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe_Items",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cost_price": {
+                  "column": "cost_price"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "item_name": {
+                  "column": "item_name"
+                },
+                "qty": {
+                  "column": "qty"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "unit": {
+                  "column": "unit"
+                },
+                "updated_at": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "inventory"
+            }
+          },
+          "MenuItems": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "selling_price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "billItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "menu_item_id"
+                  ]
+                },
+                "to": {
+                  "model": "Bill_Items",
+                  "namespace": "public"
+                }
+              },
+              "recipe": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "menu_item_id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipes",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "selling_price": {
+                  "column": "selling_price"
+                }
+              },
+              "namespaceId": "public",
+              "table": "menu_items"
+            }
+          },
+          "Recipe_Items": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "inventory_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "qty_required": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                }
+              },
+              "recipe_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "inventory": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "inventory_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Inventory",
+                  "namespace": "public"
+                }
+              },
+              "recipe": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "recipe_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipes",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "inventory_id": {
+                  "column": "inventory_id"
+                },
+                "qty_required": {
+                  "column": "qty_required"
+                },
+                "recipe_id": {
+                  "column": "recipe_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "recipe_items"
+            }
+          },
+          "Recipes": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "menu_item_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "menuItem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "menu_item_id"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "MenuItems",
+                  "namespace": "public"
+                }
+              },
+              "recipeItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "recipe_id"
+                  ]
+                },
+                "to": {
+                  "model": "Recipe_Items",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "menu_item_id": {
+                  "column": "menu_item_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "recipes"
+            }
+          },
+          "Users": {
+            "fields": {
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "password": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phoneNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "role": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "UserRole",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "username": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "bills": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "cashier_id"
+                  ]
+                },
+                "to": {
+                  "model": "Bills",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "email": {
+                  "column": "email"
+                },
+                "password": {
+                  "column": "password"
+                },
+                "phoneNumber": {
+                  "column": "phoneNumber"
+                },
+                "role": {
+                  "column": "role"
+                },
+                "userId": {
+                  "column": "userid"
+                },
+                "username": {
+                  "column": "username"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Users"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "public": {
+        "entries": {
+          "table": {
+            "Users": {
+              "checks": [
+                {
+                  "expression": "\"role\" IN ('CASHIER', 'ADMIN', 'OWNER')",
+                  "name": "Users_role_check_e42e59ed",
+                  "prefix": "Users_role_check"
+                }
+              ],
+              "columns": {
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "password": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phoneNumber": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "role": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "CASHIER"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "UserRole",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "userid": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "username": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "userid"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ]
+                },
+                {
+                  "columns": [
+                    "phoneNumber"
+                  ]
+                }
+              ]
+            },
+            "bill_items": {
+              "columns": {
+                "bill_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "line_cost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "line_total": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "menu_item_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "unit_cost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "unit_price": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "bill_items_bill_id_idx_c7024b1e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bill_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bill_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bills"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "bill_items_menu_item_id_idx_039fe39b"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "menu_item_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bill_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "menu_items"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bill_id"
+                  ],
+                  "name": "bill_items_bill_id_idx_c7024b1e",
+                  "prefix": "bill_items_bill_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "menu_item_id"
+                  ],
+                  "name": "bill_items_menu_item_id_idx_039fe39b",
+                  "prefix": "bill_items_menu_item_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "bills": {
+              "checks": [
+                {
+                  "expression": "\"payment_method\" IN ('CASH', 'UPI', 'CARD')",
+                  "name": "bills_payment_method_check_350acf0e",
+                  "prefix": "bills_payment_method_check"
+                },
+                {
+                  "expression": "\"payment_status\" IN ('PAID', 'PENDING')",
+                  "name": "bills_payment_status_check_c7d94973",
+                  "prefix": "bills_payment_status_check"
+                }
+              ],
+              "columns": {
+                "cashier_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "payment_method": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PaymentMethod",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "payment_status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PAID"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PaymentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "total_amount": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "total_cost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "bills_cashier_id_idx_5c8b2bf9"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "cashier_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "bills"
+                  },
+                  "target": {
+                    "columns": [
+                      "userid"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "cashier_id"
+                  ],
+                  "name": "bills_cashier_id_idx_5c8b2bf9",
+                  "prefix": "bills_cashier_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "inventory": {
+              "checks": [
+                {
+                  "expression": "\"type\" IN ('RAW_MATERIAL', 'PACKAGED_GOOD')",
+                  "name": "inventory_type_check_8a7961c5",
+                  "prefix": "inventory_type_check"
+                },
+                {
+                  "expression": "\"unit\" IN ('KG', 'GRAM', 'LITRE', 'ML', 'PIECE')",
+                  "name": "inventory_unit_check_ed9a432f",
+                  "prefix": "inventory_unit_check"
+                }
+              ],
+              "columns": {
+                "cost_price": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "item_name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "qty": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                },
+                "type": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "InventoryType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "InventoryUnit",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "item_name"
+                  ]
+                }
+              ]
+            },
+            "menu_items": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "selling_price": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "recipe_items": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "inventory_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "qty_required": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 3
+                  }
+                },
+                "recipe_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "recipe_items_inventory_id_idx_d5937af2"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "inventory_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipe_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "inventory"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "recipe_items_recipe_id_idx_bc78e692"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "recipe_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipe_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipes"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "inventory_id"
+                  ],
+                  "name": "recipe_items_inventory_id_idx_d5937af2",
+                  "prefix": "recipe_items_inventory_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recipe_id"
+                  ],
+                  "name": "recipe_items_recipe_id_idx_bc78e692",
+                  "prefix": "recipe_items_recipe_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "recipe_id",
+                    "inventory_id"
+                  ]
+                }
+              ]
+            },
+            "recipes": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "menu_item_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "menu_item_id"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "menu_item_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "recipes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "menu_items"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "menu_item_id"
+                  ]
+                }
+              ]
+            }
+          },
+          "valueSet": {
+            "InventoryType": {
+              "kind": "valueSet",
+              "values": [
+                "RAW_MATERIAL",
+                "PACKAGED_GOOD"
+              ]
+            },
+            "InventoryUnit": {
+              "kind": "valueSet",
+              "values": [
+                "KG",
+                "GRAM",
+                "LITRE",
+                "ML",
+                "PIECE"
+              ]
+            },
+            "PaymentMethod": {
+              "kind": "valueSet",
+              "values": [
+                "CASH",
+                "UPI",
+                "CARD"
+              ]
+            },
+            "PaymentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PAID",
+                "PENDING"
+              ]
+            },
+            "UserRole": {
+              "kind": "valueSet",
+              "values": [
+                "CASHIER",
+                "ADMIN",
+                "OWNER"
+              ]
+            }
+          }
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "15381341d29d32f17086f82030d376d08c70b71f11158b59c1f9b01e97e39791"
+  },
+  "execution": {
+    "executionHash": "e850e4ec28257702010658740eac3cd0f1277d80bc280bb8e26287325537ca68",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "bills",
+            "field": "created_at",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "inventory",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

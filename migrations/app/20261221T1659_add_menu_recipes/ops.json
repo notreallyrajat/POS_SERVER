@@ -1,0 +1,499 @@
+[
+  {
+    "id": "table.menu_items",
+    "label": "Create table \"menu_items\"",
+    "summary": "Creates table \"menu_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "menu_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"menu_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"menu_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"menu_items\"",
+        "sql": "CREATE TABLE \"public\".\"menu_items\" (\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"selling_price\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"menu_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"menu_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"menu_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.recipe_items",
+    "label": "Create table \"recipe_items\"",
+    "summary": "Creates table \"recipe_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"recipe_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"recipe_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"recipe_items\"",
+        "sql": "CREATE TABLE \"public\".\"recipe_items\" (\n  \"id\" SERIAL NOT NULL,\n  \"inventory_id\" int4 NOT NULL,\n  \"qty_required\" numeric(10,3) NOT NULL,\n  \"recipe_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"recipe_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"recipe_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.recipes",
+    "label": "Create table \"recipes\"",
+    "summary": "Creates table \"recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"recipes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"recipes\"",
+        "sql": "CREATE TABLE \"public\".\"recipes\" (\n  \"id\" SERIAL NOT NULL,\n  \"menu_item_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"recipes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"recipes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"recipes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.recipe_items.recipe_items_recipe_id_inventory_id_key",
+    "label": "Add unique constraint on \"recipe_items\" (recipe_id, inventory_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "recipe_items_recipe_id_inventory_id_key",
+        "table": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"recipe_items_recipe_id_inventory_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipe_items_recipe_id_inventory_id_key",
+          "public",
+          "\"public\".\"recipe_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"recipe_items_recipe_id_inventory_id_key\" on \"recipe_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"recipe_items_recipe_id_inventory_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"recipe_items\" ADD CONSTRAINT \"recipe_items_recipe_id_inventory_id_key\" UNIQUE (\"recipe_id\", \"inventory_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"recipe_items_recipe_id_inventory_id_key\" exists on (recipe_id, inventory_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "recipe_items_recipe_id_inventory_id_key",
+          "public",
+          "\"public\".\"recipe_items\"",
+          "u",
+          "[\"recipe_id\",\"inventory_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.recipes.recipes_menu_item_id_key",
+    "label": "Add unique constraint on \"recipes\" (menu_item_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "recipes_menu_item_id_key",
+        "table": "recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"recipes_menu_item_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipes_menu_item_id_key",
+          "public",
+          "\"public\".\"recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"recipes_menu_item_id_key\" on \"recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"recipes_menu_item_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"recipes\" ADD CONSTRAINT \"recipes_menu_item_id_key\" UNIQUE (\"menu_item_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"recipes_menu_item_id_key\" exists on (menu_item_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "recipes_menu_item_id_key",
+          "public",
+          "\"public\".\"recipes\"",
+          "u",
+          "[\"menu_item_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.recipe_items.recipe_items_inventory_id_idx_d5937af2",
+    "label": "Create index \"recipe_items_inventory_id_idx_d5937af2\" on \"recipe_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "recipe_items_inventory_id_idx_d5937af2",
+        "table": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"recipe_items_inventory_id_idx_d5937af2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items_inventory_id_idx_d5937af2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"recipe_items_inventory_id_idx_d5937af2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"recipe_items_inventory_id_idx_d5937af2\"",
+        "sql": "CREATE INDEX \"recipe_items_inventory_id_idx_d5937af2\" ON \"public\".\"recipe_items\" (\"inventory_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"recipe_items_inventory_id_idx_d5937af2\" exists on \"recipe_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items_inventory_id_idx_d5937af2\"",
+          "i",
+          "I",
+          "\"public\".\"recipe_items\"",
+          "btree",
+          "[\"inventory_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.recipe_items.recipe_items_recipe_id_idx_bc78e692",
+    "label": "Create index \"recipe_items_recipe_id_idx_bc78e692\" on \"recipe_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "recipe_items_recipe_id_idx_bc78e692",
+        "table": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"recipe_items_recipe_id_idx_bc78e692\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items_recipe_id_idx_bc78e692\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"recipe_items_recipe_id_idx_bc78e692\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"recipe_items_recipe_id_idx_bc78e692\"",
+        "sql": "CREATE INDEX \"recipe_items_recipe_id_idx_bc78e692\" ON \"public\".\"recipe_items\" (\"recipe_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"recipe_items_recipe_id_idx_bc78e692\" exists on \"recipe_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"recipe_items_recipe_id_idx_bc78e692\"",
+          "i",
+          "I",
+          "\"public\".\"recipe_items\"",
+          "btree",
+          "[\"recipe_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.recipe_items.recipe_items_inventory_id_fkey",
+    "label": "Add foreign key \"recipe_items_inventory_id_fkey\" on \"recipe_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "recipe_items_inventory_id_fkey",
+        "table": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"recipe_items_inventory_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipe_items_inventory_id_fkey",
+          "public",
+          "\"public\".\"recipe_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"recipe_items_inventory_id_fkey\" on \"recipe_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"recipe_items_inventory_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"recipe_items\"\nADD CONSTRAINT \"recipe_items_inventory_id_fkey\"\nFOREIGN KEY (\"inventory_id\")\nREFERENCES \"public\".\"inventory\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"recipe_items_inventory_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "recipe_items_inventory_id_fkey",
+          "public",
+          "\"public\".\"recipe_items\"",
+          "f",
+          "[\"inventory_id\"]",
+          "\"public\".\"inventory\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.recipe_items.recipe_items_recipe_id_fkey",
+    "label": "Add foreign key \"recipe_items_recipe_id_fkey\" on \"recipe_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "recipe_items_recipe_id_fkey",
+        "table": "recipe_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"recipe_items_recipe_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipe_items_recipe_id_fkey",
+          "public",
+          "\"public\".\"recipe_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"recipe_items_recipe_id_fkey\" on \"recipe_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"recipe_items_recipe_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"recipe_items\"\nADD CONSTRAINT \"recipe_items_recipe_id_fkey\"\nFOREIGN KEY (\"recipe_id\")\nREFERENCES \"public\".\"recipes\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"recipe_items_recipe_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "recipe_items_recipe_id_fkey",
+          "public",
+          "\"public\".\"recipe_items\"",
+          "f",
+          "[\"recipe_id\"]",
+          "\"public\".\"recipes\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.recipes.recipes_menu_item_id_fkey",
+    "label": "Add foreign key \"recipes_menu_item_id_fkey\" on \"recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "recipes_menu_item_id_fkey",
+        "table": "recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"recipes_menu_item_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "recipes_menu_item_id_fkey",
+          "public",
+          "\"public\".\"recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"recipes_menu_item_id_fkey\" on \"recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"recipes_menu_item_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"recipes\"\nADD CONSTRAINT \"recipes_menu_item_id_fkey\"\nFOREIGN KEY (\"menu_item_id\")\nREFERENCES \"public\".\"menu_items\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"recipes_menu_item_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "recipes_menu_item_id_fkey",
+          "public",
+          "\"public\".\"recipes\"",
+          "f",
+          "[\"menu_item_id\"]",
+          "\"public\".\"menu_items\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

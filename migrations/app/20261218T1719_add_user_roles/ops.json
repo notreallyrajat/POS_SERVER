@@ -1,0 +1,192 @@
+[
+  {
+    "id": "dropTable.User",
+    "label": "Drop table \"User\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"User\"",
+        "sql": "DROP TABLE \"public\".\"User\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Users",
+    "label": "Create table \"Users\"",
+    "summary": "Creates table \"Users\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Users\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Users\"",
+        "sql": "CREATE TABLE \"public\".\"Users\" (\n  \"email\" text NOT NULL,\n  \"password\" text NOT NULL,\n  \"phoneNumber\" text NOT NULL,\n  \"role\" text DEFAULT 'CASHIER' NOT NULL,\n  \"userid\" SERIAL NOT NULL,\n  \"username\" text NOT NULL,\n  PRIMARY KEY (\"userid\"),\n  CONSTRAINT \"Users_role_check_e42e59ed\" CHECK (\"role\" IN ('CASHIER', 'ADMIN', 'OWNER'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Users\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Users\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Users\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Users.Users_email_key",
+    "label": "Add unique constraint on \"Users\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Users_email_key",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Users_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Users_email_key",
+          "public",
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Users_email_key\" on \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Users_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Users\" ADD CONSTRAINT \"Users_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Users_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Users_email_key",
+          "public",
+          "\"public\".\"Users\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Users.Users_phoneNumber_key",
+    "label": "Add unique constraint on \"Users\" (phoneNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Users_phoneNumber_key",
+        "table": "Users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Users_phoneNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Users_phoneNumber_key",
+          "public",
+          "\"public\".\"Users\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Users_phoneNumber_key\" on \"Users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Users_phoneNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"Users\" ADD CONSTRAINT \"Users_phoneNumber_key\" UNIQUE (\"phoneNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Users_phoneNumber_key\" exists on (phoneNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Users_phoneNumber_key",
+          "public",
+          "\"public\".\"Users\"",
+          "u",
+          "[\"phoneNumber\"]"
+        ]
+      }
+    ]
+  }
+]

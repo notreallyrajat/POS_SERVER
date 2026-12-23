@@ -1,0 +1,149 @@
+// use prisma-8
+
+enum UserRole {
+  CASHIER
+  ADMIN
+  OWNER
+}
+
+model Users {
+  userId      Int      @id @default(autoincrement()) @map("userid")
+  username    String
+  phoneNumber String   @unique
+  email       String   @unique
+  password    String
+  role        UserRole @default(CASHIER)
+  bills Bills[]
+}
+
+
+enum InventoryType {
+  RAW_MATERIAL
+  PACKAGED_GOOD
+}
+
+enum InventoryUnit {
+  KG
+  GRAM
+  LITRE
+  ML
+  PIECE
+}
+
+model Inventory {
+  id         Int              @id @default(autoincrement())
+  item_name  String           @unique
+  qty        NumericBigNumber(10, 3) @default(0)
+  cost_price NumericBigNumber(10, 2) @default(0)
+  unit       InventoryUnit
+  type       InventoryType
+  updated_at DateTime         @onCreate(now()) @onUpdate(now())
+
+  recipeItems Recipe_Items[]
+
+  @@map("inventory")
+}
+
+model MenuItems {
+  id            Int      @id @default(autoincrement())
+  name          String
+  selling_price NumericBigNumber(10, 2)
+
+  recipe        Recipes?
+  billItems Bill_Items[]
+
+  @@map("menu_items")
+}
+
+model Recipes {
+  id            Int      @id @default(autoincrement())
+  menu_item_id  Int      @unique
+
+  menuItem      MenuItems @relation(
+    fields: [menu_item_id],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  recipeItems   Recipe_Items[]
+
+  @@map("recipes")
+}
+
+model Recipe_Items {
+  id             Int      @id @default(autoincrement())
+  recipe_id      Int
+  inventory_id   Int
+  qty_required   NumericBigNumber(10, 3)
+
+  recipe         Recipes @relation(
+    fields: [recipe_id],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  inventory      Inventory @relation(
+    fields: [inventory_id],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  @@unique([recipe_id, inventory_id])
+  @@map("recipe_items")
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+}
+
+model Bills {
+  id             Int           @id @default(autoincrement())
+  cashier_id     Int?
+  total_amount   NumericBigNumber(10, 2)
+  total_cost     NumericBigNumber(10, 2) @default(0)
+  payment_method PaymentMethod
+  payment_status PaymentStatus @default(PAID)
+  created_at     DateTime      @onCreate(now())
+
+  cashier        Users?         @relation(
+    fields: [cashier_id],
+    references: [userId],
+    onDelete: Restrict
+  )
+
+  billItems      Bill_Items[]
+
+  @@map("bills")
+}
+
+model Bill_Items {
+  id           Int      @id @default(autoincrement())
+  bill_id      Int
+  menu_item_id Int
+  quantity     Int
+  unit_price   NumericBigNumber(10, 2)
+  line_total   NumericBigNumber(10, 2)
+  unit_cost    NumericBigNumber(10, 2) @default(0)
+  line_cost    NumericBigNumber(10, 2) @default(0)
+
+  bill         Bills     @relation(
+    fields: [bill_id],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  menuItem     MenuItems @relation(
+    fields: [menu_item_id],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  @@map("bill_items")
+}

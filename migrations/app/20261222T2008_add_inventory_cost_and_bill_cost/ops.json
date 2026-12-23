@@ -1,0 +1,282 @@
+[
+  {
+    "id": "column.public.bill_items.line_cost",
+    "label": "Add column \"line_cost\" to \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "line_cost",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"line_cost\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "line_cost"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"line_cost\" on \"bill_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"line_cost\"",
+        "sql": "ALTER TABLE \"public\".\"bill_items\" ADD COLUMN \"line_cost\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"line_cost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "line_cost"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"line_cost\" on \"bill_items\""
+        }
+      },
+      {
+        "description": "verify column \"line_cost\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "line_cost",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"line_cost\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "line_cost",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.bill_items.unit_cost",
+    "label": "Add column \"unit_cost\" to \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "unit_cost",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unit_cost\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "unit_cost"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unit_cost\" on \"bill_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unit_cost\"",
+        "sql": "ALTER TABLE \"public\".\"bill_items\" ADD COLUMN \"unit_cost\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unit_cost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "unit_cost"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unit_cost\" on \"bill_items\""
+        }
+      },
+      {
+        "description": "verify column \"unit_cost\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "unit_cost",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"unit_cost\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "bill_items",
+          "unit_cost",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.bills.total_cost",
+    "label": "Add column \"total_cost\" to \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "total_cost",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"total_cost\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "total_cost"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"total_cost\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"total_cost\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" ADD COLUMN \"total_cost\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"total_cost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "total_cost"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"total_cost\" on \"bills\""
+        }
+      },
+      {
+        "description": "verify column \"total_cost\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "total_cost",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"total_cost\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "total_cost",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory.cost_price",
+    "label": "Add column \"cost_price\" to \"inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cost_price",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cost_price\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "cost_price"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cost_price\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cost_price\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" ADD COLUMN \"cost_price\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cost_price\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "cost_price"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cost_price\" on \"inventory\""
+        }
+      },
+      {
+        "description": "verify column \"cost_price\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "cost_price",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"cost_price\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory",
+          "cost_price",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

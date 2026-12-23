@@ -1,0 +1,197 @@
+[
+  {
+    "id": "dropColumn.bills.subtotal_amount",
+    "label": "Drop column \"subtotal_amount\" from \"bills\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subtotal_amount",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subtotal_amount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "subtotal_amount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"subtotal_amount\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"subtotal_amount\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" DROP COLUMN \"subtotal_amount\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subtotal_amount\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "subtotal_amount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"subtotal_amount\" on \"bills\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.bills.tax_amount",
+    "label": "Drop column \"tax_amount\" from \"bills\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tax_amount",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tax_amount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "tax_amount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tax_amount\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"tax_amount\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" DROP COLUMN \"tax_amount\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tax_amount\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "tax_amount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tax_amount\" on \"bills\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.bills.tax_percentage",
+    "label": "Drop column \"tax_percentage\" from \"bills\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "tax_percentage",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tax_percentage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "tax_percentage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tax_percentage\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"tax_percentage\"",
+        "sql": "ALTER TABLE \"public\".\"bills\" DROP COLUMN \"tax_percentage\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tax_percentage\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "bills",
+          "tax_percentage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tax_percentage\" on \"bills\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.tax_settings",
+    "label": "Drop table \"tax_settings\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tax_settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tax_settings\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tax_settings\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tax_settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"tax_settings\"",
+        "sql": "DROP TABLE \"public\".\"tax_settings\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tax_settings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tax_settings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tax_settings\""
+        }
+      }
+    ]
+  }
+]

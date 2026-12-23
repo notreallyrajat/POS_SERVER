@@ -1,0 +1,99 @@
+[
+  {
+    "id": "table.inventory",
+    "label": "Create table \"inventory\"",
+    "summary": "Creates table \"inventory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"inventory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"inventory\"",
+        "sql": "CREATE TABLE \"public\".\"inventory\" (\n  \"id\" SERIAL NOT NULL,\n  \"item_name\" text NOT NULL,\n  \"qty\" numeric(10,3) DEFAULT '0'::numeric(10,3) NOT NULL,\n  \"type\" text NOT NULL,\n  \"unit\" text NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"inventory_type_check_8a7961c5\" CHECK (\"type\" IN ('RAW_MATERIAL', 'PACKAGED_GOOD')),\n  CONSTRAINT \"inventory_unit_check_ed9a432f\" CHECK (\"unit\" IN ('KG', 'GRAM', 'LITRE', 'ML', 'PIECE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"inventory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"inventory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"inventory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.inventory.inventory_item_name_key",
+    "label": "Add unique constraint on \"inventory\" (item_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "inventory_item_name_key",
+        "table": "inventory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inventory_item_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_item_name_key",
+          "public",
+          "\"public\".\"inventory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"inventory_item_name_key\" on \"inventory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"inventory_item_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"inventory\" ADD CONSTRAINT \"inventory_item_name_key\" UNIQUE (\"item_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"inventory_item_name_key\" exists on (item_name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "inventory_item_name_key",
+          "public",
+          "\"public\".\"inventory\"",
+          "u",
+          "[\"item_name\"]"
+        ]
+      }
+    ]
+  }
+]

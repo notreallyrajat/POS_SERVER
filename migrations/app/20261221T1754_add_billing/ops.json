@@ -1,0 +1,403 @@
+[
+  {
+    "id": "table.bill_items",
+    "label": "Create table \"bill_items\"",
+    "summary": "Creates table \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bill_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bill_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bill_items\"",
+        "sql": "CREATE TABLE \"public\".\"bill_items\" (\n  \"bill_id\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"line_total\" numeric(10,2) NOT NULL,\n  \"menu_item_id\" int4 NOT NULL,\n  \"quantity\" int4 NOT NULL,\n  \"unit_price\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bill_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bill_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bills",
+    "label": "Create table \"bills\"",
+    "summary": "Creates table \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bills\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bills\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bills\"",
+        "sql": "CREATE TABLE \"public\".\"bills\" (\n  \"cashier_id\" int4 NOT NULL,\n  \"created_at\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"payment_method\" text NOT NULL,\n  \"payment_status\" text DEFAULT 'PAID' NOT NULL,\n  \"total_amount\" numeric(10,2) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"bills_payment_method_check_350acf0e\" CHECK (\"payment_method\" IN ('CASH', 'UPI', 'CARD')),\n  CONSTRAINT \"bills_payment_status_check_c7d94973\" CHECK (\"payment_status\" IN ('PAID', 'PENDING'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bills\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bills\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bills\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.bill_items.bill_items_bill_id_idx_c7024b1e",
+    "label": "Create index \"bill_items_bill_id_idx_c7024b1e\" on \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bill_items_bill_id_idx_c7024b1e",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bill_items_bill_id_idx_c7024b1e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items_bill_id_idx_c7024b1e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bill_items_bill_id_idx_c7024b1e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bill_items_bill_id_idx_c7024b1e\"",
+        "sql": "CREATE INDEX \"bill_items_bill_id_idx_c7024b1e\" ON \"public\".\"bill_items\" (\"bill_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bill_items_bill_id_idx_c7024b1e\" exists on \"bill_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items_bill_id_idx_c7024b1e\"",
+          "i",
+          "I",
+          "\"public\".\"bill_items\"",
+          "btree",
+          "[\"bill_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bill_items.bill_items_menu_item_id_idx_039fe39b",
+    "label": "Create index \"bill_items_menu_item_id_idx_039fe39b\" on \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bill_items_menu_item_id_idx_039fe39b",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bill_items_menu_item_id_idx_039fe39b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items_menu_item_id_idx_039fe39b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bill_items_menu_item_id_idx_039fe39b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bill_items_menu_item_id_idx_039fe39b\"",
+        "sql": "CREATE INDEX \"bill_items_menu_item_id_idx_039fe39b\" ON \"public\".\"bill_items\" (\"menu_item_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bill_items_menu_item_id_idx_039fe39b\" exists on \"bill_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bill_items_menu_item_id_idx_039fe39b\"",
+          "i",
+          "I",
+          "\"public\".\"bill_items\"",
+          "btree",
+          "[\"menu_item_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bills.bills_cashier_id_idx_5c8b2bf9",
+    "label": "Create index \"bills_cashier_id_idx_5c8b2bf9\" on \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bills_cashier_id_idx_5c8b2bf9",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bills_cashier_id_idx_5c8b2bf9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bills_cashier_id_idx_5c8b2bf9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bills_cashier_id_idx_5c8b2bf9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bills_cashier_id_idx_5c8b2bf9\"",
+        "sql": "CREATE INDEX \"bills_cashier_id_idx_5c8b2bf9\" ON \"public\".\"bills\" (\"cashier_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bills_cashier_id_idx_5c8b2bf9\" exists on \"bills\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bills_cashier_id_idx_5c8b2bf9\"",
+          "i",
+          "I",
+          "\"public\".\"bills\"",
+          "btree",
+          "[\"cashier_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bill_items.bill_items_bill_id_fkey",
+    "label": "Add foreign key \"bill_items_bill_id_fkey\" on \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bill_items_bill_id_fkey",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bill_items_bill_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bill_items_bill_id_fkey",
+          "public",
+          "\"public\".\"bill_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bill_items_bill_id_fkey\" on \"bill_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bill_items_bill_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bill_items\"\nADD CONSTRAINT \"bill_items_bill_id_fkey\"\nFOREIGN KEY (\"bill_id\")\nREFERENCES \"public\".\"bills\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bill_items_bill_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bill_items_bill_id_fkey",
+          "public",
+          "\"public\".\"bill_items\"",
+          "f",
+          "[\"bill_id\"]",
+          "\"public\".\"bills\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bill_items.bill_items_menu_item_id_fkey",
+    "label": "Add foreign key \"bill_items_menu_item_id_fkey\" on \"bill_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bill_items_menu_item_id_fkey",
+        "table": "bill_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bill_items_menu_item_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bill_items_menu_item_id_fkey",
+          "public",
+          "\"public\".\"bill_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bill_items_menu_item_id_fkey\" on \"bill_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bill_items_menu_item_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bill_items\"\nADD CONSTRAINT \"bill_items_menu_item_id_fkey\"\nFOREIGN KEY (\"menu_item_id\")\nREFERENCES \"public\".\"menu_items\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bill_items_menu_item_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bill_items_menu_item_id_fkey",
+          "public",
+          "\"public\".\"bill_items\"",
+          "f",
+          "[\"menu_item_id\"]",
+          "\"public\".\"menu_items\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bills.bills_cashier_id_fkey",
+    "label": "Add foreign key \"bills_cashier_id_fkey\" on \"bills\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bills_cashier_id_fkey",
+        "table": "bills"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bills_cashier_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bills_cashier_id_fkey",
+          "public",
+          "\"public\".\"bills\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bills_cashier_id_fkey\" on \"bills\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bills_cashier_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bills\"\nADD CONSTRAINT \"bills_cashier_id_fkey\"\nFOREIGN KEY (\"cashier_id\")\nREFERENCES \"public\".\"Users\" (\"userid\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bills_cashier_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bills_cashier_id_fkey",
+          "public",
+          "\"public\".\"bills\"",
+          "f",
+          "[\"cashier_id\"]",
+          "\"public\".\"Users\"",
+          "[\"userid\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]
